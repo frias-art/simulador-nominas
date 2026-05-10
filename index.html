@@ -1131,6 +1131,45 @@ if('serviceWorker' in navigator){
         </select>
       </div>
     </div>
+
+    <!-- Reducción de jornada -->
+    <div class="toggle-row" style="margin-top:8px;">
+      <div>
+        <div class="toggle-label">Reducción de jornada</div>
+        <div class="toggle-sub">Se aplica sobre salario y pluses</div>
+      </div>
+      <div class="toggle-right">
+        <label class="toggle-switch">
+          <input type="checkbox" id="chk_reduccion" onchange="toggleReduccion()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div id="bloque_reduccion" style="display:none; margin-top:8px;">
+      <div class="field">
+        <label>% de reducción de jornada</label>
+        <select id="reduccion_jornada">
+          <option value="10">10 % — 4 h/semana menos</option>
+          <option value="12.5">12,5 % — 5 h/semana menos</option>
+          <option value="15">15 % — 6 h/semana menos</option>
+          <option value="20">20 % — 8 h/semana menos</option>
+          <option value="25">25 % — 10 h/semana menos</option>
+          <option value="30">30 % — 12 h/semana menos</option>
+          <option value="33.33">33,33 % — 13,3 h/semana menos</option>
+          <option value="35">35 % — 14 h/semana menos</option>
+          <option value="40">40 % — 16 h/semana menos</option>
+          <option value="50" selected>50 % — 20 h/semana menos</option>
+          <option value="custom">Personalizado…</option>
+        </select>
+      </div>
+      <div class="field" id="campo_reduccion_custom" style="display:none;">
+        <label>% exacto de reducción</label>
+        <input type="number" id="reduccion_custom" value="50" min="1" max="99" step="0.01" inputmode="decimal"
+          placeholder="ej: 37.5"
+          oninput="this.nextElementSibling.textContent = this.value ? '→ ' + (40 * this.value / 100).toFixed(2).replace('.',',') + ' h/semana menos' : ''">
+        <small style="display:block;margin-top:4px;color:var(--blue-mid);font-size:11px;"></small>
+      </div>
+    </div>
   </div>
 
   <!-- Retenciones y seguros -->
@@ -1142,9 +1181,22 @@ if('serviceWorker' in navigator){
         <input type="number" id="irpf" value="0" step="0.01" inputmode="decimal">
       </div>
       <div class="field">
-        <label>Miembros PCF</label>
-        <input type="number" id="miembros_pcf" value="0" min="0" inputmode="numeric">
+        <label>Vales Guardería PCF (€)</label>
+        <input type="number" id="vales_guarderia" value="0" min="0" step="0.01" inputmode="decimal">
       </div>
+    </div>
+    <div class="field">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <label style="margin-bottom:0;">Seguro Médico PCF (miembros)</label>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span style="font-size:12px;color:var(--text-dim);">Extra</span>
+          <label class="toggle-switch" style="margin:0;">
+            <input type="checkbox" id="chk_pcf_extra">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <input type="number" id="miembros_pcf" value="0" min="0" inputmode="numeric">
     </div>
   </div>
 
@@ -1629,18 +1681,7 @@ return { diasTrabajados, horas_nocturnas, dias_turnicidad, dias_transporte, dias
 
 const CATS_DISPONIBLES = ["OF1_JE_E","OF1_OBR","OF2_OBR","OF3_OBR","AUX1A_OBR","AUX2A_OBR","OF1_AD","OF2_AD","AUX_ADMIN","AUX2A_ADMIN"];
 
-function calcularSupresionManual(categoria, bienios) {
-const tabla = tablaBienios[categoria];
-if (!tabla) return 0;
-bienios = Math.max(8, Math.min(12, bienios));
-return tabla[bienios];
-}
-function calcularPCF(miembros) {
-miembros = parseInt(miembros) || 0;
-if (miembros <= 0) return 0;
-if (miembros === 1) return 51.17;
-return 51.17 + (miembros - 1) * 65.09;
-}
+
 function cargarCategorias() {
 const sel = document.getElementById("categoria");
 sel.innerHTML = "";
@@ -1650,6 +1691,25 @@ o.value = cat; o.textContent = cat;
 sel.appendChild(o);
 });
 }
+function toggleReduccion() {
+  const activo = document.getElementById('chk_reduccion').checked;
+  document.getElementById('bloque_reduccion').style.display = activo ? 'block' : 'none';
+}
+function getReduccionJornada() {
+  if (!document.getElementById('chk_reduccion').checked) return 0;
+  const sel = document.getElementById('reduccion_jornada').value;
+  if (sel === 'custom') return parseFloat(document.getElementById('reduccion_custom').value) || 0;
+  return parseFloat(sel) || 0;
+}
+// Mostrar/ocultar campo personalizado según selección del desplegable
+document.addEventListener('DOMContentLoaded', function() {
+  const selRed = document.getElementById('reduccion_jornada');
+  if (selRed) selRed.addEventListener('change', function() {
+    document.getElementById('campo_reduccion_custom').style.display =
+      this.value === 'custom' ? 'block' : 'none';
+  });
+});
+
 async function generarNomina() {
 const mes = parseInt(document.getElementById("mes_nomina").value);
 const anio = parseInt(document.getElementById("anio_nomina").value);
@@ -1658,25 +1718,31 @@ const porcentaje = document.getElementById("porcentaje").value;
 const antiguedad = parseInt(document.getElementById("antiguedad").value);
 const irpf = parseFloat(document.getElementById("irpf").value);
 const miembrosPCF = parseInt(document.getElementById("miembros_pcf").value) || 0;
+const pcfExtra = document.getElementById("chk_pcf_extra").checked;
+const valesGuarderia = parseFloat(document.getElementById("vales_guarderia").value) || 0;
 const aplicarSindical = document.getElementById("chk_sindical").checked;
 const aplicarSolidario = document.getElementById("chk_solidario").checked;
 const cuotaSindical = aplicarSindical ? parseFloat(document.getElementById("cuota_sindical").value) || 0 : 0;
 const euroSolidario = aplicarSolidario ? parseFloat(document.getElementById("euro_solidario").value) || 0 : 0;
 const bienios = parseInt(document.getElementById("bienios_manual").value) || 8;
+const reduccionJornada = getReduccionJornada();
 const datosMes = obtenerDatosMes(mes, anio);
 document.getElementById("nomina-output").innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-dim)"><div style="font-size:32px;margin-bottom:12px">⏳</div><div>Calculando nómina...</div></div>`;
 try {
   const resp = await fetch("https://simuladornominas.friasugt.workers.dev/calcular", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mes, anio, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, datosMes, email: window._ugtEmail, token: window._ugtToken })
+    body: JSON.stringify({ mes, anio, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, datosMes, email: window._ugtEmail, token: window._ugtToken })
   });
   if (!resp.ok) throw new Error("Error servidor: " + resp.status);
   const r = await resp.json();
   if (r.error) throw new Error(r.error);
-  const { devengos, totalDevengos, deducciones, totalDeducciones, liquido, pagaExtraBase, baseCC, baseIRPF, especieCerveza, planPensiones, seguroPCF } = r;
+  const { devengos, totalDevengos, deducciones, totalDeducciones, liquido, pagaExtraBase, baseCC, baseIRPF, especieCerveza, planPensiones, seguroPCF, reduccionJornada: redResult } = r;
+  const badgeRed = redResult > 0
+    ? `<div style="display:inline-block;margin-top:6px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);border-radius:6px;padding:3px 10px;font-size:11px;color:#f59e0b;font-weight:600;">⚠️ Reducción de jornada ${redResult}%</div>`
+    : '';
   let html2 = `<div class="nomina-output">`;
-  html2 += `<div class="liquido-card"><div class="liquido-label">Líquido a percibir</div><div class="liquido-amount"><span>€ </span>${liquido.toFixed(2)}</div></div>`;
+  html2 += `<div class="liquido-card"><div class="liquido-label">Líquido a percibir</div><div class="liquido-amount"><span>€ </span>${liquido.toFixed(2)}</div>${badgeRed}</div>`;
   html2 += `<div class="card"><div class="card-title">Devengos</div>`;
   devengos.forEach(d => { const neg = d.importe < 0; html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.precio ? `<div class="concepto-detail">${d.precio.toFixed(2)} × ${d.cantidad}</div>` : ''}</div><div class="concepto-importe ${neg?'negative':''}">${neg?'-':''}${Math.abs(d.importe).toFixed(2)} €</div></div>`; });
   html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total devengos</span><span class="total-value">${totalDevengos.toFixed(2)} €</span></div></div></div>`;
@@ -1748,9 +1814,10 @@ actualizarBienios();
 const CONFIG_KEY = 'nominaConfig';
 const CONFIG_FIELDS = [
   'categoria', 'porcentaje', 'antiguedad', 'bienios_manual',
-  'irpf', 'miembros_pcf',
+  'irpf', 'miembros_pcf', 'chk_pcf_extra', 'vales_guarderia',
   'chk_sindical', 'cuota_sindical',
-  'chk_solidario', 'euro_solidario'
+  'chk_solidario', 'euro_solidario',
+  'chk_reduccion', 'reduccion_jornada', 'reduccion_custom'
 ];
 
 function guardarConfig() {
@@ -1792,6 +1859,14 @@ function cargarConfig() {
     const antig = parseInt(document.getElementById('antiguedad').value);
     const bloque = document.getElementById('bloque_bienios');
     if (bloque) bloque.style.display = antig <= 2004 ? 'block' : 'none';
+    // Actualizar visibilidad reducción de jornada
+    const chkRed = document.getElementById('chk_reduccion');
+    const bloqueRed = document.getElementById('bloque_reduccion');
+    if (chkRed && bloqueRed) bloqueRed.style.display = chkRed.checked ? 'block' : 'none';
+    // Actualizar campo custom reducción
+    const selRed = document.getElementById('reduccion_jornada');
+    const campoCustom = document.getElementById('campo_reduccion_custom');
+    if (selRed && campoCustom) campoCustom.style.display = selRed.value === 'custom' ? 'block' : 'none';
   } catch(e) { console.warn('Error cargando config:', e); }
 }
 
@@ -1865,9 +1940,48 @@ if (splash) {
   var WORKER = 'https://simuladornominas.friasugt.workers.dev';
   var SESSION_KEY = 'ugt_session_v3';
   var _email = '';
-  function guardar(e,t){ try{localStorage.setItem(SESSION_KEY,JSON.stringify({email:e,token:t}));}catch(x){} }
-  function cargar(){ try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(x){return null;} }
-  function borrar(){ try{localStorage.removeItem(SESSION_KEY);}catch(x){} }
+  // ── SESIÓN REDUNDANTE: localStorage + cookie 30 días ──
+  var COOKIE_DAYS = 30;
+  function setCookie(val){
+    try{
+      var exp=new Date(); exp.setDate(exp.getDate()+COOKIE_DAYS);
+      document.cookie=SESSION_KEY+'='+encodeURIComponent(val)+';expires='+exp.toUTCString()+';path=/;SameSite=Strict';
+    }catch(x){}
+  }
+  function getCookie(){
+    try{
+      var match=document.cookie.match('(?:^|;)\\s*'+SESSION_KEY+'=([^;]*)');
+      return match?decodeURIComponent(match[1]):null;
+    }catch(x){return null;}
+  }
+  function delCookie(){
+    try{ document.cookie=SESSION_KEY+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Strict'; }catch(x){}
+  }
+  function guardar(e,t){
+    var val=JSON.stringify({email:e,token:t});
+    try{localStorage.setItem(SESSION_KEY,val);}catch(x){}
+    try{sessionStorage.setItem(SESSION_KEY,val);}catch(x){}
+    setCookie(val);
+  }
+  function cargar(){
+    var raw=null;
+    try{raw=localStorage.getItem(SESSION_KEY);}catch(x){}
+    if(!raw){try{raw=sessionStorage.getItem(SESSION_KEY);}catch(x){}}
+    if(!raw){raw=getCookie();}
+    if(!raw)return null;
+    // Si la encontramos en cookie pero no en localStorage, la restauramos
+    try{
+      var s=JSON.parse(raw);
+      try{localStorage.setItem(SESSION_KEY,raw);}catch(x){}
+      try{sessionStorage.setItem(SESSION_KEY,raw);}catch(x){}
+      return s;
+    }catch(x){return null;}
+  }
+  function borrar(){
+    try{localStorage.removeItem(SESSION_KEY);}catch(x){}
+    try{sessionStorage.removeItem(SESSION_KEY);}catch(x){}
+    delCookie();
+  }
   function mostrarApp(){
     var s=document.getElementById('login-screen');
     if(s){ s.style.animation='lsFadeOut 0.4s ease forwards';
@@ -1932,7 +2046,10 @@ if (splash) {
       .then(function(d){
         if(d.error!=='No autorizado'){window._ugtEmail=sesion.email;window._ugtToken=sesion.token;mostrarApp();}
         else borrar();
-      }).catch(function(){borrar();});
+      }).catch(function(){
+        // Error de red (sin cobertura): mantenemos sesión y dejamos entrar igualmente
+        window._ugtEmail=sesion.email;window._ugtToken=sesion.token;mostrarApp();
+      });
     }
   });
 })();
