@@ -644,6 +644,98 @@ html, body {
   font-weight: 600;
 }
 
+/* PERMISOS RETRIBUIDOS */
+.permiso-item {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(45,65,96,.4);
+}
+.permiso-item:last-child { border-bottom: none; }
+.permiso-motivo {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.permiso-dias {
+  font-size: 13px;
+  color: var(--yellow);
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.permiso-nota {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.permiso-resultado-card {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--blue-mid);
+  border-radius: 10px;
+  background: rgba(59,130,246,.08);
+  animation: fadeIn .25s ease;
+}
+.permiso-resultado-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.permiso-resultado-dias {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--yellow);
+  font-family: 'IBM Plex Mono', monospace;
+  margin-bottom: 8px;
+}
+.permiso-resultado-nota {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.permiso-resultado-fuente {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-style: italic;
+  border-top: 1px solid rgba(45,65,96,.4);
+  padding-top: 6px;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.permiso-ugt-aviso {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-left: 4px solid var(--blue-mid);
+  background: linear-gradient(135deg, rgba(59,130,246,.08), rgba(59,130,246,.02));
+}
+.permiso-ugt-icono {
+  font-size: 28px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.permiso-ugt-titulo {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.permiso-ugt-texto p {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+.permiso-ugt-firma {
+  font-style: italic;
+  color: var(--blue-mid) !important;
+  font-weight: 500;
+}
+
 /* ── ESTILOS DE IMPRESIÓN / PDF ── */
 @media print {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -1075,6 +1167,9 @@ if('serviceWorker' in navigator){
     <div class="nav-tab" onclick="openTab('historial',this)">
       <span class="tab-icon">🗂️</span>Historial
     </div>
+    <div class="nav-tab" onclick="openTab('permisos',this)">
+      <span class="tab-icon">📑</span>Permisos
+    </div>
   </div>
 </div>
 
@@ -1183,6 +1278,10 @@ if('serviceWorker' in navigator){
       <div class="field">
         <label>Vales Guardería PCF (€)</label>
         <input type="number" id="vales_guarderia" value="0" min="0" step="0.01" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Subvención Familiares Discapacitados (nº familiares)</label>
+        <input type="number" id="familiares_discapacitados" value="0" min="0" inputmode="numeric">
       </div>
     </div>
     <div class="field">
@@ -1315,6 +1414,195 @@ if('serviceWorker' in navigator){
   </div>
 
 </div>
+
+<!-- ==================== PERMISOS RETRIBUIDOS ==================== -->
+<div id="permisos" class="tab-content">
+
+  <div class="card">
+    <div class="card-title">📑 Permisos y días retribuidos</div>
+    <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">Selecciona el motivo de tu ausencia y consulta los días que te corresponden, según el Artículo 24º del Convenio Colectivo de Cervezas San Miguel (2022-2025) y las mejoras del Estatuto de los Trabajadores. Previo aviso y posterior justificación.</p>
+
+    <div class="field">
+      <label>Motivo del permiso</label>
+      <select id="permiso-select" onchange="mostrarPermiso()">
+        <option value="">-- Selecciona un motivo --</option>
+        <option value="matrimonio">Matrimonio o pareja de hecho</option>
+        <option value="nacimiento">Nacimiento de hijo (suspensión, prestación SS)</option>
+        <option value="fallecimiento_1">Fallecimiento de cónyuge, hijos o padres</option>
+        <option value="fallecimiento_2">Fallecimiento de padres políticos, hijos políticos, nietos, abuelos o hermanos del cónyuge</option>
+        <option value="accidente_1">Accidente/enfermedad grave/hospitalización de cónyuge, pareja de hecho, conviviente o hijos</option>
+        <option value="accidente_2">Accidente/enfermedad grave/hospitalización de familiar hasta 2º grado</option>
+        <option value="fallecimiento_3">Defunción de tíos, tíos políticos o sobrinos</option>
+        <option value="fallecimiento_4">Defunción de cuñados</option>
+        <option value="mudanza">Traslado del domicilio habitual</option>
+        <option value="deber_publico">Cumplimiento de deber inexcusable público y personal</option>
+        <option value="examenes">Concurrencia a exámenes</option>
+        <option value="lactancia">Lactancia de un hijo menor de 9 meses</option>
+        <option value="prematuro">Hijo prematuro u hospitalizado tras el parto</option>
+        <option value="cuidado_familiar">Cuidado de cónyuge/pareja/familiar dependiente (4 días/año)</option>
+        <option value="visita_medica">Visita médica en horas de trabajo</option>
+        <option value="matrimonio_familiar">Matrimonio o comunión de familiares</option>
+        <option value="fallecimiento_conyuge_hijos">Fallecimiento del cónyuge con hijos menores</option>
+        <option value="situacion_extraordinaria">Situación personal extraordinaria (no retribuido)</option>
+        <option value="permiso_climatico">Permiso climático (imposibilidad de acceder al centro)</option>
+        <option value="donacion_organos">Donación de órganos o tejidos</option>
+      </select>
+    </div>
+
+    <div id="permiso-resultado"></div>
+
+  </div>
+
+  <div class="card permiso-ugt-aviso">
+    <div class="permiso-ugt-icono">🤝</div>
+    <div class="permiso-ugt-texto">
+      <div class="permiso-ugt-titulo">¿Tienes dudas sobre tu permiso?</div>
+      <p>Esta información tiene carácter orientativo. Para resolver dudas, valorar tu caso concreto o iniciar el trámite de cualquier permiso, ponte en contacto con tu Sección Sindical de <strong>UGT FICA</strong> en tu centro de trabajo.</p>
+      <p class="permiso-ugt-firma">Estamos aquí para asesorarte y defender tus derechos.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PERMISOS_DATA = {
+  matrimonio: {
+    titulo: "Matrimonio o pareja de hecho legalmente constituida",
+    dias: "16 días naturales",
+    nota: "Posible acumular a vacaciones si hay acuerdo con la Empresa.",
+    fuente: "Art. 24.A Convenio Colectivo"
+  },
+  nacimiento: {
+    titulo: "Nacimiento de hijo (suspensión del contrato, prestación SS)",
+    dias: "16 semanas por progenitor",
+    nota: "6 semanas obligatorias e ininterrumpidas tras el parto, de disfrute simultáneo para ambos progenitores; las 10 semanas restantes son de disfrute voluntario hasta que el menor cumpla 12 meses. No es un permiso del Artículo 24, sino una suspensión con prestación de la Seguridad Social.",
+    fuente: "Art. 48 Estatuto de los Trabajadores"
+  },
+  fallecimiento_1: {
+    titulo: "Fallecimiento de cónyuge, hijos o padres (consanguíneos)",
+    dias: "3 días laborables",
+    nota: "",
+    fuente: "Art. 24.C Convenio Colectivo"
+  },
+  fallecimiento_2: {
+    titulo: "Fallecimiento de padres políticos, hijos políticos, nietos, abuelos o hermanos de cualquier cónyuge",
+    dias: "2 días laborables",
+    nota: "",
+    fuente: "Art. 24.C Convenio Colectivo"
+  },
+  accidente_1: {
+    titulo: "Accidente, enfermedad grave, hospitalización o intervención quirúrgica con reposo domiciliario de cónyuge, pareja de hecho, conviviente o hijos",
+    dias: "5 días laborables",
+    nota: "✅ Mejora del Estatuto (art. 37.3.b, RD-Ley 5/2023): el convenio recoge 3 días (5 con desplazamiento fuera de la provincia de Málaga), pero el ET fija 5 días laborables con carácter general (los fines de semana no computan), incluyendo pareja de hecho y convivientes. Se puede tomar en días alternos mientras dure la hospitalización.",
+    fuente: "Art. 37.3.b Estatuto de los Trabajadores (mejora sobre Art. 24.C Convenio)"
+  },
+  accidente_2: {
+    titulo: "Accidente, enfermedad grave, hospitalización o intervención quirúrgica con reposo domiciliario de padres, padres políticos, hijos políticos, nietos, abuelos o hermanos de cualquier cónyuge (hasta 2º grado)",
+    dias: "5 días laborables",
+    nota: "✅ Mejora del Estatuto (art. 37.3.b, RD-Ley 5/2023): el convenio recoge 2 días (4 con desplazamiento fuera de la provincia de Málaga), pero el ET fija 5 días laborables (los fines de semana no computan) para parientes hasta 2º grado de consanguinidad o afinidad.",
+    fuente: "Art. 37.3.b Estatuto de los Trabajadores (mejora sobre Art. 24.C Convenio)"
+  },
+  fallecimiento_3: {
+    titulo: "Defunción de tíos, tíos políticos o sobrinos",
+    dias: "2 días naturales",
+    nota: "",
+    fuente: "Art. 24.D Convenio Colectivo"
+  },
+  fallecimiento_4: {
+    titulo: "Defunción de cuñados",
+    dias: "2 días laborables",
+    nota: "",
+    fuente: "Art. 24.D Convenio Colectivo"
+  },
+  mudanza: {
+    titulo: "Traslado del domicilio habitual",
+    dias: "2 días laborables",
+    nota: "",
+    fuente: "Art. 24.E Convenio Colectivo"
+  },
+  deber_publico: {
+    titulo: "Cumplimiento de un deber inexcusable de carácter público y personal",
+    dias: "Tiempo indispensable",
+    nota: "Si una norma legal o convencional fija un periodo determinado, se aplicará ese.",
+    fuente: "Art. 24.F Convenio Colectivo"
+  },
+  examenes: {
+    titulo: "Concurrencia a exámenes",
+    dias: "Tiempo necesario",
+    nota: "",
+    fuente: "Art. 24.G Convenio Colectivo"
+  },
+  lactancia: {
+    titulo: "Lactancia de un hijo menor de 9 meses",
+    dias: "1 hora de ausencia (en 2 fracciones) o reducción de 30 min",
+    nota: "Sustituible por acumulación de hasta 14 días laborables. Si ambos progenitores trabajan en la empresa, 7 días cada uno.",
+    fuente: "Art. 24.H Convenio Colectivo"
+  },
+  prematuro: {
+    titulo: "Hijo prematuro u hospitalizado tras el parto",
+    dias: "1 hora de ausencia diaria + reducción de hasta 2 horas",
+    nota: "Con disminución proporcional del salario en la reducción.",
+    fuente: "Art. 24.I Convenio Colectivo"
+  },
+  cuidado_familiar: {
+    titulo: "Ausencias retribuidas para cuidado de cónyuge, pareja de hecho o familiar hasta 2º grado que no pueda valerse por sí mismo y no tenga actividad retribuida",
+    dias: "4 días al año (horas equivalentes)",
+    nota: "✅ Mejora del Estatuto (art. 37.3.f, RD-Ley 5/2023): permiso adicional no recogido expresamente en el convenio, retribuido conforme a convenio o acuerdo de empresa.",
+    fuente: "Art. 37.3.f Estatuto de los Trabajadores"
+  },
+  visita_medica: {
+    titulo: "Visita médica en horas de trabajo (Seguridad Social)",
+    dias: "Tiempo necesario",
+    nota: "Médico privado: máximo 10 horas retribuidas al año.",
+    fuente: "Art. 24.K Convenio Colectivo"
+  },
+  matrimonio_familiar: {
+    titulo: "Matrimonio de padres, hijos, hermanos, hermanos políticos, nietos, o comuniones de hijos/nietos",
+    dias: "1 día",
+    nota: "Siempre que la celebración sea en día laborable para quien solicita.",
+    fuente: "Art. 24.L Convenio Colectivo"
+  },
+  fallecimiento_conyuge_hijos: {
+    titulo: "Fallecimiento del cónyuge con hijos menores de edad",
+    dias: "Hasta 1 mes",
+    nota: "Licencia con sueldo y reserva del puesto de trabajo, desde la fecha del fallecimiento.",
+    fuente: "Art. 24.M Convenio Colectivo"
+  },
+  situacion_extraordinaria: {
+    titulo: "Situación personal extraordinaria justificada",
+    dias: "Hasta 15 días al año (NO retribuido)",
+    nota: "Sujeto a autorización de la Empresa.",
+    fuente: "Art. 24.N Convenio Colectivo"
+  },
+  permiso_climatico: {
+    titulo: "Permiso climático: imposibilidad de acceder al centro de trabajo por recomendaciones, limitaciones o prohibiciones de desplazamiento de las autoridades, o riesgo grave e inminente",
+    dias: "Hasta 4 días",
+    nota: "Tras los 4 días, el permiso se prolonga hasta que desaparezcan las circunstancias. No recogido en el convenio.",
+    fuente: "Art. 37.3.g Estatuto de los Trabajadores"
+  },
+  donacion_organos: {
+    titulo: "Actos preparatorios de donación de órganos o tejidos",
+    dias: "Tiempo indispensable",
+    nota: "Siempre que deban tener lugar dentro de la jornada de trabajo. No recogido en el convenio.",
+    fuente: "Art. 37.3.g Estatuto de los Trabajadores"
+  }
+};
+
+function mostrarPermiso() {
+  const key = document.getElementById("permiso-select").value;
+  const out = document.getElementById("permiso-resultado");
+  if (!key) { out.innerHTML = ""; return; }
+  const p = PERMISOS_DATA[key];
+  out.innerHTML = `
+    <div class="permiso-resultado-card">
+      <div class="permiso-resultado-titulo">${p.titulo}</div>
+      <div class="permiso-resultado-dias">${p.dias}</div>
+      ${p.nota ? `<div class="permiso-resultado-nota">${p.nota}</div>` : ''}
+      <div class="permiso-resultado-fuente">${p.fuente}</div>
+    </div>
+  `;
+}
+</script>
 
 <!-- ==================== SCRIPTS ==================== -->
 <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
@@ -1720,6 +2008,7 @@ const irpf = parseFloat(document.getElementById("irpf").value);
 const miembrosPCF = parseInt(document.getElementById("miembros_pcf").value) || 0;
 const pcfExtra = document.getElementById("chk_pcf_extra").checked;
 const valesGuarderia = parseFloat(document.getElementById("vales_guarderia").value) || 0;
+const familiaresDiscapacitados = parseInt(document.getElementById("familiares_discapacitados").value) || 0;
 const aplicarSindical = document.getElementById("chk_sindical").checked;
 const aplicarSolidario = document.getElementById("chk_solidario").checked;
 const cuotaSindical = aplicarSindical ? parseFloat(document.getElementById("cuota_sindical").value) || 0 : 0;
@@ -1732,7 +2021,7 @@ try {
   const resp = await fetch("https://simuladornominas.friasugt.workers.dev/calcular", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mes, anio, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, datosMes, email: window._ugtEmail, token: window._ugtToken })
+    body: JSON.stringify({ mes, anio, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, familiaresDiscapacitados, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, datosMes, email: window._ugtEmail, token: window._ugtToken })
   });
   if (!resp.ok) throw new Error("Error servidor: " + resp.status);
   const r = await resp.json();
@@ -1814,7 +2103,7 @@ actualizarBienios();
 const CONFIG_KEY = 'nominaConfig';
 const CONFIG_FIELDS = [
   'categoria', 'porcentaje', 'antiguedad', 'bienios_manual',
-  'irpf', 'miembros_pcf', 'chk_pcf_extra', 'vales_guarderia',
+  'irpf', 'miembros_pcf', 'chk_pcf_extra', 'vales_guarderia', 'familiares_discapacitados',
   'chk_sindical', 'cuota_sindical',
   'chk_solidario', 'euro_solidario',
   'chk_reduccion', 'reduccion_jornada', 'reduccion_custom'
