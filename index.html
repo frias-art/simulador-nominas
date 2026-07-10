@@ -1195,6 +1195,14 @@ if('serviceWorker' in navigator){
   <div class="card">
     <div class="card-title">Datos laborales</div>
     <div class="field">
+      <label>Centro de trabajo</label>
+      <select id="centro">
+        <option value="malaga">Málaga</option>
+        <option value="lleida">Lleida</option>
+        <option value="burgos">Burgos</option>
+      </select>
+    </div>
+    <div class="field">
       <label>Categoría</label>
       <select id="categoria"></select>
     </div>
@@ -1264,6 +1272,12 @@ if('serviceWorker' in navigator){
           oninput="this.nextElementSibling.textContent = this.value ? '→ ' + (40 * this.value / 100).toFixed(2).replace('.',',') + ' h/semana menos' : ''">
         <small style="display:block;margin-top:4px;color:var(--blue-mid);font-size:11px;"></small>
       </div>
+    </div>
+
+    <!-- Plus Mensafónico -->
+    <div class="field" style="margin-top:8px;">
+      <label>Días de Plus Mensafónico (146,27 €/día)</label>
+      <input type="number" id="plus_mensafonico_dias" value="0" min="0" step="1" inputmode="numeric">
     </div>
   </div>
 
@@ -2001,6 +2015,7 @@ document.addEventListener('DOMContentLoaded', function() {
 async function generarNomina() {
 const mes = parseInt(document.getElementById("mes_nomina").value);
 const anio = parseInt(document.getElementById("anio_nomina").value);
+const centro = document.getElementById("centro").value;
 const categoria = document.getElementById("categoria").value;
 const porcentaje = document.getElementById("porcentaje").value;
 const antiguedad = parseInt(document.getElementById("antiguedad").value);
@@ -2015,13 +2030,14 @@ const cuotaSindical = aplicarSindical ? parseFloat(document.getElementById("cuot
 const euroSolidario = aplicarSolidario ? parseFloat(document.getElementById("euro_solidario").value) || 0 : 0;
 const bienios = parseInt(document.getElementById("bienios_manual").value) || 8;
 const reduccionJornada = getReduccionJornada();
+const plusMensafonicoDias = parseInt(document.getElementById("plus_mensafonico_dias").value) || 0;
 const datosMes = obtenerDatosMes(mes, anio);
 document.getElementById("nomina-output").innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-dim)"><div style="font-size:32px;margin-bottom:12px">⏳</div><div>Calculando nómina...</div></div>`;
 try {
   const resp = await fetch("https://simuladornominas.friasugt.workers.dev/calcular", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mes, anio, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, familiaresDiscapacitados, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, datosMes, email: window._ugtEmail, token: window._ugtToken })
+    body: JSON.stringify({ mes, anio, centro, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, familiaresDiscapacitados, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, plusMensafonicoDias, datosMes, email: window._ugtEmail, token: window._ugtToken })
   });
   if (!resp.ok) throw new Error("Error servidor: " + resp.status);
   const r = await resp.json();
@@ -2102,11 +2118,13 @@ actualizarBienios();
 /* ─── GUARDAR / CARGAR CONFIGURACIÓN ─────────────────────────── */
 const CONFIG_KEY = 'nominaConfig';
 const CONFIG_FIELDS = [
+  'centro',
   'categoria', 'porcentaje', 'antiguedad', 'bienios_manual',
   'irpf', 'miembros_pcf', 'chk_pcf_extra', 'vales_guarderia', 'familiares_discapacitados',
   'chk_sindical', 'cuota_sindical',
   'chk_solidario', 'euro_solidario',
-  'chk_reduccion', 'reduccion_jornada', 'reduccion_custom'
+  'chk_reduccion', 'reduccion_jornada', 'reduccion_custom',
+  'plus_mensafonico_dias'
 ];
 
 function guardarConfig() {
