@@ -826,19 +826,124 @@ html, body {
 .preacuerdo-content {
   max-width: 480px;
   width: 94vw;
-  max-height: 85vh;
+  max-height: 88vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.preacuerdo-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 18px 14px;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+}
+.preacuerdo-header .disclaimer-title {
+  margin: 0;
+}
+.preacuerdo-close-x {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.preacuerdo-close-x:active { background: rgba(255,255,255,.1); }
+.preacuerdo-body {
   overflow-y: auto;
-  padding: 22px 18px;
+  padding: 16px 18px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.preacuerdo-item {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.preacuerdo-item:first-child { padding-top: 0; }
+.preacuerdo-item:last-of-type { border-bottom: none; }
+.preacuerdo-item-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--yellow);
+  margin-bottom: 5px;
 }
 .preacuerdo-content .disclaimer-title {
-  font-size: 18px;
-  line-height: 1.4;
-  margin-bottom: 16px;
+  font-size: 17px;
+  line-height: 1.35;
 }
 .preacuerdo-content p {
-  font-size: 16px;
-  line-height: 1.7;
-  margin-bottom: 14px;
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0;
+}
+.preacuerdo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 420px;
+}
+.preacuerdo-table th, .preacuerdo-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+.preacuerdo-table th {
+  background: rgba(59,130,246,.15);
+  color: var(--text);
+  font-weight: 600;
+}
+.preacuerdo-table td:nth-child(2), .preacuerdo-table td:nth-child(3),
+.preacuerdo-table th:nth-child(2), .preacuerdo-table th:nth-child(3) {
+  text-align: center;
+  white-space: nowrap;
+}
+.preacuerdo-table-total td {
+  font-weight: 700;
+  color: var(--yellow);
+  border-top: 2px solid var(--blue-mid);
+}
+@media (max-width: 480px) {
+  .preacuerdo-table { min-width: 0; font-size: 13px; }
+  .preacuerdo-table thead { display: none; }
+  .preacuerdo-table, .preacuerdo-table tbody, .preacuerdo-table tr, .preacuerdo-table td {
+    display: block;
+    width: 100%;
+  }
+  .preacuerdo-table tr {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    padding: 6px 0;
+  }
+  .preacuerdo-table td {
+    border: none;
+    padding: 4px 12px;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  .preacuerdo-table td[colspan] { text-align: left !important; }
+  .preacuerdo-table td:not(:first-child)::before {
+    content: attr(data-label) ": ";
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .preacuerdo-table-total { border: 2px solid var(--blue-mid) !important; border-radius: 8px; }
 }
 .disclaimer-close {
   width: 100%;
@@ -1179,24 +1284,77 @@ if('serviceWorker' in navigator){
   <!-- PREACUERDO PANEL -->
   <div id="preacuerdo-panel" class="disclaimer-panel" style="display:none;align-items:center;justify-content:center;padding:12px;">
     <div class="disclaimer-content preacuerdo-content">
-      <div class="disclaimer-title">📢 Principio de acuerdo · Nuevo convenio colectivo</div>
-      <p><strong>Vigencia:</strong> 4 años (2026-2029).</p>
-      <p><strong>Salario 2026:</strong> +1,5% fijo sobre todos los conceptos + 294 € brutos/año lineales. Cláusula de revisión si el IPC supera el 2% (hasta un máximo de 0,5% adicional, pagado en el primer trimestre de 2027).</p>
-      <p><strong>Salario 2027:</strong> +2% fijo sobre todos los conceptos.</p>
-      <p><strong>Festivos en sábado (art. 16):</strong> día de descanso adicional (máx. 2/año). A partir de 2027, cuando caigan uno o dos festivos en sábado, se recuperan 2 días en vez de 1 como hasta ahora. Mismo criterio en los tres centros.</p>
-      <p><strong>Jubilación parcial:</strong> nuevo sistema para nacidos en 1965-1968, con posibilidad de prórroga hasta los 63 años y 6 meses (20% de retribución + prestación pública).</p>
-      <p><strong>Premio de jubilación:</strong> 27.120 €/año (máx. 2 años) para nacidos entre 1963-1966.</p>
-      <p><strong>Plus de Nocturnidad:</strong> +0,25 €/hora bruto en 2026 y 2027, además de la revisión salarial.</p>
-      <p><strong>Seguro de vida:</strong> capitales incrementados, con subidas adicionales de 1.000 € anuales entre 2027-2029.</p>
-      <p><strong>Grupos profesionales:</strong> se constituirá una Comisión de Trabajo (inicio octubre 2026, cierre previsto antes del 31/12/2027).</p>
-      <p><strong>Pagas extraordinarias:</strong> desde 2027, 4 pagas prorrateadas en 12 mensualidades, con opción de mantenerlas sin prorratear para quien ya las percibía así. Avisar antes de diciembre de cada año a PCO para el cambio; una vez hecho, no hay reversión.</p>
-      <p><strong>Teletrabajo/flexibilidad:</strong> se incorpora al convenio la política ya implementada.</p>
-      <p style="color:var(--yellow);font-weight:600;">Este acuerdo queda pendiente de RATIFICACIÓN en Asambleas de las personas trabajadoras.</p>
-      <p><strong>Asambleas:</strong></p>
-      <p>🔹 <strong>Málaga:</strong> Lunes 20 julio · Mañana 12h-14h / Tarde 20h-22h / Noche 23h-1h</p>
-      <p>🔹 <strong>Lleida:</strong> Martes 21 y Miércoles 22 julio · Martes Tarde 20h-22h / Noche 23h-1h / Miércoles Mañana 11h-13h</p>
-      <p>🔹 <strong>Burgos:</strong> Miércoles 22 y Jueves 23 julio · Miércoles Noche 23h-1h / Jueves Mañana 12h-14h / Tarde 14h-16h</p>
-      <button class="disclaimer-close" onclick="togglePreacuerdo()">Cerrar</button>
+      <div class="preacuerdo-header">
+        <div class="disclaimer-title">📢 Principio de acuerdo · Nuevo convenio colectivo</div>
+        <button class="preacuerdo-close-x" onclick="togglePreacuerdo()" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="preacuerdo-body">
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">📅 Vigencia</div><p>4 años (2026-2029).</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">💶 Salario 2026</div><p>+1,5% fijo sobre todos los conceptos + 294 € brutos/año lineales. Cláusula de revisión si el IPC supera el 2% (hasta un máximo de 0,5% adicional, pagado en el primer trimestre de 2027).</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">💶 Salario 2027</div><p>+2% fijo sobre todos los conceptos.</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">🗓️ Festivos en sábado (art. 16)</div><p>Día de descanso adicional (máx. 2/año). A partir de 2027, cuando caigan uno o dos festivos en sábado, se recuperan 2 días en vez de 1 como hasta ahora. Mismo criterio en los tres centros.</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">🧓 Jubilación parcial</div><p>Nuevo sistema para nacidos en 1965-1968, con posibilidad de prórroga hasta los 63 años y 6 meses (20% de retribución + prestación pública).</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">🏅 Premio de jubilación</div><p>27.120 €/año (máx. 2 años) para nacidos entre 1963-1966.</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">🌙 Plus de Nocturnidad</div><p>+0,25 €/hora bruto en 2026 y 2027, además de la revisión salarial.</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">🛡️ Seguro de vida</div><p>Capitales incrementados, con subidas adicionales de 1.000 € anuales entre 2027-2029.</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">👥 Grupos profesionales</div><p>Se constituirá una Comisión de Trabajo (inicio octubre 2026, cierre previsto antes del 31/12/2027).</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">🎁 Pagas extraordinarias</div><p>Desde 2027, 4 pagas prorrateadas en 12 mensualidades, con opción de mantenerlas sin prorratear para quien ya las percibía así. Avisar antes de diciembre de cada año a PCO para el cambio; una vez hecho, no hay reversión.</p></div>
+      <div class="preacuerdo-item"><div class="preacuerdo-item-title">💻 Teletrabajo/flexibilidad</div><p>Se incorpora al convenio la política ya implementada.</p></div>
+      <div class="preacuerdo-item">
+        <div class="preacuerdo-item-title">📊 Revisión salarial 2026-2027</div>
+        <div style="overflow-x:auto;">
+        <table class="preacuerdo-table">
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th>2026</th>
+              <th>2027</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Concepto">Subida fija anual <span style="color:var(--text-dim);font-weight:400;">(acumulado 2 años: 3,5%)</span></td>
+              <td data-label="2026">1,5%</td>
+              <td data-label="2027">2,0%</td>
+            </tr>
+            <tr>
+              <td data-label="Concepto">Incremento lineal sobre tablas <span style="color:var(--text-dim);font-weight:400;">(consolidable)</span></td>
+              <td data-label="2026">0,5% de la masa salarial (294 €)</td>
+              <td data-label="2027">—</td>
+            </tr>
+            <tr>
+              <td data-label="Concepto">Artículo 16.3 - Festivos</td>
+              <td data-label="2026">—</td>
+              <td data-label="2027">1 puente (0,5%)</td>
+            </tr>
+            <tr>
+              <td data-label="Concepto">Revisión variable IPC <span style="color:var(--text-dim);font-weight:400;">(si IPC acumulado 2026 &gt; 2%, hasta el 2,5%)</span></td>
+              <td data-label="2026-2027" colspan="2" style="text-align:center;">0,50%</td>
+            </tr>
+            <tr>
+              <td data-label="Concepto">Incremento hora nocturna</td>
+              <td data-label="2026">+0,25 €/h (0,18%)</td>
+              <td data-label="2027">+0,25 €/h (0,18%)</td>
+            </tr>
+            <tr class="preacuerdo-table-total">
+              <td data-label="Concepto">TOTAL</td>
+              <td data-label="2026">2,68%</td>
+              <td data-label="2027">2,68%</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="font-size:13px;color:var(--text-dim);margin-top:8px;">Plus nocturnidad: incremento aplicado después de la revisión salarial.</p>
+      </div>
+      <div class="preacuerdo-item" style="border-bottom:none;">
+        <p style="color:var(--yellow);font-weight:600;margin-bottom:10px;">⚠️ Este acuerdo queda pendiente de RATIFICACIÓN en Asambleas de las personas trabajadoras.</p>
+        <div class="preacuerdo-item-title" style="margin-bottom:8px;">🗳️ Asambleas</div>
+        <p style="margin-bottom:6px;">🔹 <strong>Málaga:</strong> Lunes 20 julio · Mañana 12h-14h / Tarde 20h-22h / Noche 23h-1h</p>
+        <p style="margin-bottom:6px;">🔹 <strong>Lleida:</strong> Martes 21 y Miércoles 22 julio · Martes Tarde 20h-22h / Noche 23h-1h / Miércoles Mañana 11h-13h</p>
+        <p>🔹 <strong>Burgos:</strong> Miércoles 22 y Jueves 23 julio · Miércoles Noche 23h-1h / Jueves Mañana 12h-14h / Tarde 14h-16h</p>
+      </div>
+      </div>
+      <button class="disclaimer-close" style="margin:0 18px 18px;" onclick="togglePreacuerdo()">Cerrar</button>
     </div>
   </div>
   <div class="nav-tabs">
