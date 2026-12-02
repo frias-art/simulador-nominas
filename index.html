@@ -1531,9 +1531,19 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
       </div>
     </div>
 
+    <!-- Complemento Jornada Partida -->
+    <div class="field" style="margin-top:8px;">
+      <label>Complemento Jornada Partida (mensual)</label>
+      <select id="jornada_partida">
+        <option value="">No</option>
+        <option value="normal">Jornada partida</option>
+        <option value="tarjeta">Jornada partida con tarjeta-comida</option>
+      </select>
+    </div>
+
     <!-- Plus Mensafónico -->
     <div class="field" style="margin-top:8px;">
-      <label>Días de Plus Mensafónico (146,27 €/día)</label>
+      <label>Días de Plus Mensafónico</label>
       <input type="number" id="plus_mensafonico_dias" value="0" min="0" step="1" inputmode="numeric">
     </div>
   </div>
@@ -2292,13 +2302,14 @@ const euroSolidario = aplicarSolidario ? parseFloat(document.getElementById("eur
 const bienios = parseInt(document.getElementById("bienios_manual").value) || 8;
 const reduccionJornada = getReduccionJornada();
 const plusMensafonicoDias = parseInt(document.getElementById("plus_mensafonico_dias").value) || 0;
+const jornadaPartida = document.getElementById("jornada_partida").value || "";
 const datosMes = obtenerDatosMes(mes, anio);
 document.getElementById("nomina-output").innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-dim)"><div style="font-size:32px;margin-bottom:12px">⏳</div><div>Calculando nómina...</div></div>`;
 try {
   const resp = await fetch("https://simuladornominas.friasugt.workers.dev/calcular", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mes, anio, centro, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, familiaresDiscapacitados, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, plusMensafonicoDias, datosMes, email: window._ugtEmail, token: window._ugtToken })
+    body: JSON.stringify({ mes, anio, centro, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, familiaresDiscapacitados, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, plusMensafonicoDias, jornadaPartida, datosMes, email: window._ugtEmail, token: window._ugtToken })
   });
   if (!resp.ok) throw new Error("Error servidor: " + resp.status);
   const r = await resp.json();
@@ -2385,6 +2396,7 @@ const CONFIG_FIELDS = [
   'chk_sindical', 'cuota_sindical',
   'chk_solidario', 'euro_solidario',
   'chk_reduccion', 'reduccion_jornada', 'reduccion_custom',
+  'jornada_partida',
   'plus_mensafonico_dias'
 ];
 

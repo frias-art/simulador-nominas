@@ -1,6 +1,6 @@
 // Service worker del Simulador de Nóminas
 // Cambia la versión al publicar una actualización para renovar la caché.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'simulador-nominas-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
 
