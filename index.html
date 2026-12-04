@@ -1566,17 +1566,25 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
       </div>
     </div>
     <div class="field">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <label style="margin-bottom:0;">Seguro Médico PCF (miembros)</label>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <span style="font-size:12px;color:var(--text-dim);">Extra</span>
-          <label class="toggle-switch" style="margin:0;">
-            <input type="checkbox" id="chk_pcf_extra">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-      <input type="number" id="miembros_pcf" value="0" min="0" inputmode="numeric">
+      <label>Seguro Médico PCF · Tipo de póliza</label>
+      <select id="pcf_plan">
+        <option value="ninguna">Sin póliza</option>
+        <option value="completa">Adeslas Completa</option>
+        <option value="extra">Adeslas Extra (reembolso)</option>
+      </select>
+    </div>
+    <div class="field" id="campo_pcf_personas" style="display:none;">
+      <label>Seguro Médico PCF · Personas aseguradas</label>
+      <select id="miembros_pcf">
+        <option value="1">1 persona (solo yo)</option>
+        <option value="2">2 personas (yo + 1)</option>
+        <option value="3">3 personas (yo + 2)</option>
+        <option value="4">4 personas (yo + 3)</option>
+        <option value="5">5 personas (yo + 4)</option>
+        <option value="6">6 personas (yo + 5)</option>
+        <option value="7">7 personas (yo + 6)</option>
+      </select>
+      <div id="pcf_resumen" style="font-size:12px;color:var(--text-dim);margin-top:6px;"></div>
     </div>
   </div>
 
@@ -2291,8 +2299,8 @@ const categoria = document.getElementById("categoria").value;
 const porcentaje = document.getElementById("porcentaje").value;
 const antiguedad = parseInt(document.getElementById("antiguedad").value);
 const irpf = parseFloat(document.getElementById("irpf").value);
-const miembrosPCF = parseInt(document.getElementById("miembros_pcf").value) || 0;
-const pcfExtra = document.getElementById("chk_pcf_extra").checked;
+const miembrosPCF = document.getElementById("pcf_plan").value === "ninguna" ? 0 : (parseInt(document.getElementById("miembros_pcf").value) || 0);
+const pcfExtra = document.getElementById("pcf_plan").value === "extra";
 const valesGuarderia = parseFloat(document.getElementById("vales_guarderia").value) || 0;
 const familiaresDiscapacitados = parseInt(document.getElementById("familiares_discapacitados").value) || 0;
 const aplicarSindical = document.getElementById("chk_sindical").checked;
@@ -2387,12 +2395,29 @@ bloqueBienios.style.display = parseInt(antigInput.value) <= 2004 ? "block" : "no
 antigInput.addEventListener("input", actualizarBienios);
 actualizarBienios();
 });
+/* ─── SEGURO MÉDICO PCF: resumen del coste ─────────────────── */
+function actualizarResumenPCF() {
+  const plan = document.getElementById('pcf_plan').value;
+  const campo = document.getElementById('campo_pcf_personas');
+  const el = document.getElementById('pcf_resumen');
+  if (campo) campo.style.display = plan === 'ninguna' ? 'none' : 'block';
+  if (!el) return;
+  if (plan === 'ninguna') { el.textContent = ''; return; }
+  const n = parseInt(document.getElementById('miembros_pcf').value) || 1;
+  const extra = plan === 'extra';
+  const coste = (extra ? 119.73 : 51.17) + (n - 1) * 65.09;
+  const fmt = coste.toFixed(2).replace('.', ',');
+  el.textContent = `${n} ${n === 1 ? 'persona' : 'personas'} · ${extra ? 'Adeslas Extra (reembolso)' : 'Adeslas Completa'} → ${fmt} €/mes`;
+}
+document.getElementById('miembros_pcf').addEventListener('change', actualizarResumenPCF);
+document.getElementById('pcf_plan').addEventListener('change', actualizarResumenPCF);
+
 /* ─── GUARDAR / CARGAR CONFIGURACIÓN ─────────────────────────── */
 const CONFIG_KEY = 'nominaConfig';
 const CONFIG_FIELDS = [
   'centro',
   'categoria', 'porcentaje', 'antiguedad', 'bienios_manual',
-  'irpf', 'miembros_pcf', 'chk_pcf_extra', 'vales_guarderia', 'familiares_discapacitados',
+  'irpf', 'miembros_pcf', 'pcf_plan', 'vales_guarderia', 'familiares_discapacitados',
   'chk_sindical', 'cuota_sindical',
   'chk_solidario', 'euro_solidario',
   'chk_reduccion', 'reduccion_jornada', 'reduccion_custom',
@@ -2435,6 +2460,14 @@ function cargarConfig() {
         el.value = config[id];
       }
     });
+    // Seguro PCF: compatible con configuraciones guardadas con versiones anteriores
+    const nPCF = parseInt(config.miembros_pcf) || 0;
+    const esExtra = config.pcf_plan === 'extra' || (config.pcf_plan === undefined && config.chk_pcf_extra === true);
+    const selPlan = document.getElementById('pcf_plan');
+    const selMiembros = document.getElementById('miembros_pcf');
+    if (nPCF >= 1 && nPCF <= 7) { selPlan.value = esExtra ? 'extra' : 'completa'; selMiembros.value = String(nPCF); }
+    else { selPlan.value = 'ninguna'; selMiembros.value = '1'; }
+    actualizarResumenPCF();
     // Actualizar visibilidad bienios
     const antig = parseInt(document.getElementById('antiguedad').value);
     const bloque = document.getElementById('bloque_bienios');
