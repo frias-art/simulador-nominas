@@ -1492,6 +1492,20 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
       </div>
     </div>
 
+    <!-- Pagas prorrateadas (desde 2027) -->
+    <div class="toggle-row" id="campo_pagas_prorrateadas" style="margin-top:8px;display:none;">
+      <div>
+        <div class="toggle-label">Pagas prorrateadas</div>
+        <div class="toggle-sub">Desactivado = 16 pagas · Activado = 12 pagas</div>
+      </div>
+      <div class="toggle-right">
+        <label class="toggle-switch">
+          <input type="checkbox" id="chk_pagas_prorrateadas">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
     <!-- Reducción de jornada -->
     <div class="toggle-row" style="margin-top:8px;">
       <div>
@@ -2311,13 +2325,14 @@ const bienios = parseInt(document.getElementById("bienios_manual").value) || 8;
 const reduccionJornada = getReduccionJornada();
 const plusMensafonicoDias = parseInt(document.getElementById("plus_mensafonico_dias").value) || 0;
 const jornadaPartida = document.getElementById("jornada_partida").value || "";
+const pagasProrrateadas = (parseInt(document.getElementById("anio_nomina").value) >= 2027) && document.getElementById("chk_pagas_prorrateadas").checked;
 const datosMes = obtenerDatosMes(mes, anio);
 document.getElementById("nomina-output").innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-dim)"><div style="font-size:32px;margin-bottom:12px">⏳</div><div>Calculando nómina...</div></div>`;
 try {
   const resp = await fetch("https://simuladornominas.friasugt.workers.dev/calcular", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mes, anio, centro, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, familiaresDiscapacitados, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, plusMensafonicoDias, jornadaPartida, datosMes, email: window._ugtEmail, token: window._ugtToken })
+    body: JSON.stringify({ mes, anio, centro, categoria, porcentaje, antiguedad, bienios, irpf, miembrosPCF, pcfExtra, valesGuarderia, familiaresDiscapacitados, aplicarSindical, aplicarSolidario, cuotaSindical, euroSolidario, reduccionJornada, plusMensafonicoDias, jornadaPartida, pagasProrrateadas, datosMes, email: window._ugtEmail, token: window._ugtToken })
   });
   if (!resp.ok) throw new Error("Error servidor: " + resp.status);
   const r = await resp.json();
@@ -2334,7 +2349,7 @@ try {
   html2 += `<div class="card"><div class="card-title">Deducciones</div>`;
   deducciones.forEach(d => { html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.base > 0 ? `<div class="concepto-detail">Base: ${d.base.toFixed(2)} · ${d.porcentaje.toFixed(2)}%</div>` : ''}</div><div class="concepto-importe negative">-${d.importe.toFixed(2)} €</div></div>`; });
   html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total deducciones</span><span class="total-value" style="color:var(--red)">-${totalDeducciones.toFixed(2)} €</span></div><div class="total-row main"><span class="total-label">Líquido</span><span class="total-value" style="color:var(--green)">${liquido.toFixed(2)} €</span></div></div></div>`;
-  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div><div class="info-row"><span class="info-label">Paga extra prorrateada</span><span class="info-value">${pagaExtraBase.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
+  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div><div class="info-row"><span class="info-label">Paga extra prorrateada${r.pagasProrrateadas ? ' (incluida en devengos)' : ''}</span><span class="info-value">${pagaExtraBase.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
   html2 += `<div class="card"><div class="card-title">Bases de cotización</div><div class="info-row"><span class="info-label">Base CC</span><span class="info-value">${baseCC.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Base IRPF</span><span class="info-value">${baseIRPF.toFixed(2)} €</span></div></div></div>`;
   document.getElementById("nomina-output").innerHTML = html2;
   // Mostrar botón de exportar PDF
@@ -2395,6 +2410,14 @@ bloqueBienios.style.display = parseInt(antigInput.value) <= 2004 ? "block" : "no
 antigInput.addEventListener("input", actualizarBienios);
 actualizarBienios();
 });
+/* ─── PAGAS PRORRATEADAS: solo disponible desde 2027 ──────────── */
+function actualizarCampoPagas() {
+  const campo = document.getElementById('campo_pagas_prorrateadas');
+  const anioSel = parseInt((document.getElementById('anio_nomina') || {}).value) || 0;
+  if (campo) campo.style.display = anioSel >= 2027 ? 'flex' : 'none';
+}
+(function(){ const a = document.getElementById('anio_nomina'); if (a) a.addEventListener('change', actualizarCampoPagas); })();
+
 /* ─── SEGURO MÉDICO PCF: resumen del coste ─────────────────── */
 function actualizarResumenPCF() {
   const plan = document.getElementById('pcf_plan').value;
@@ -2405,12 +2428,15 @@ function actualizarResumenPCF() {
   if (plan === 'ninguna') { el.textContent = ''; return; }
   const n = parseInt(document.getElementById('miembros_pcf').value) || 1;
   const extra = plan === 'extra';
-  const coste = (extra ? 119.73 : 51.17) + (n - 1) * 65.09;
+  const anioSel = parseInt((document.getElementById('anio_nomina') || {}).value) || 2026;
+  const t = anioSel >= 2027 ? { completa:55.78, extra:131.70, familiar:66.41 } : { completa:51.17, extra:119.73, familiar:65.09 };
+  const coste = (extra ? t.extra : t.completa) + (n - 1) * t.familiar;
   const fmt = coste.toFixed(2).replace('.', ',');
-  el.textContent = `${n} ${n === 1 ? 'persona' : 'personas'} · ${extra ? 'Adeslas Extra (reembolso)' : 'Adeslas Completa'} → ${fmt} €/mes`;
+  el.textContent = `${n} ${n === 1 ? 'persona' : 'personas'} · ${extra ? 'Adeslas Extra (reembolso)' : 'Adeslas Completa'} (tarifa ${anioSel >= 2027 ? '2027' : '2026'}) → ${fmt} €/mes`;
 }
 document.getElementById('miembros_pcf').addEventListener('change', actualizarResumenPCF);
 document.getElementById('pcf_plan').addEventListener('change', actualizarResumenPCF);
+const _anioNom = document.getElementById('anio_nomina'); if (_anioNom) _anioNom.addEventListener('change', actualizarResumenPCF);
 
 /* ─── GUARDAR / CARGAR CONFIGURACIÓN ─────────────────────────── */
 const CONFIG_KEY = 'nominaConfig';
@@ -2422,6 +2448,7 @@ const CONFIG_FIELDS = [
   'chk_solidario', 'euro_solidario',
   'chk_reduccion', 'reduccion_jornada', 'reduccion_custom',
   'jornada_partida',
+  'chk_pagas_prorrateadas',
   'plus_mensafonico_dias'
 ];
 
@@ -2468,6 +2495,7 @@ function cargarConfig() {
     if (nPCF >= 1 && nPCF <= 7) { selPlan.value = esExtra ? 'extra' : 'completa'; selMiembros.value = String(nPCF); }
     else { selPlan.value = 'ninguna'; selMiembros.value = '1'; }
     actualizarResumenPCF();
+    actualizarCampoPagas();
     // Actualizar visibilidad bienios
     const antig = parseInt(document.getElementById('antiguedad').value);
     const bloque = document.getElementById('bloque_bienios');
