@@ -529,6 +529,7 @@ html, body {
 .cal-cell.festivo_tarde { background: rgba(239,68,68,.3); border-color: rgba(239,68,68,.5); color: #ef4444; }
 .cal-cell.festivo_noche { background: rgba(127,29,29,.5); border-color: rgba(239,68,68,.4); color: #fca5a5; }
 .cal-cell.it { background: rgba(107,114,128,.2); border-color: rgba(107,114,128,.4); color: #9ca3af; }
+.cal-cell.pr { background: rgba(107,114,128,.2); border-color: rgba(107,114,128,.4); color: #9ca3af; }
 
 .cal-cell .day-num { font-size: 13px; font-weight: 600; }
 .cal-cell .turno-letter {
@@ -1109,6 +1110,7 @@ body.login-active { position:fixed; width:100%; overflow:hidden; }
 .pincel-btn.festivo_tarde { background:rgba(239,68,68,.3); color:#ef4444; }
 .pincel-btn.festivo_noche { background:rgba(127,29,29,.5); color:#fca5a5; }
 .pincel-btn.it       { background: rgba(107,114,128,.2);color: #9ca3af; }
+.pincel-btn.pr       { background: rgba(107,114,128,.2);color: #9ca3af; }
 
 /* ── POPUP SELECTOR DE TURNO ── */
 .turno-popup-overlay {
@@ -1163,6 +1165,7 @@ body.login-active { position:fixed; width:100%; overflow:hidden; }
 .turno-popup-btn.festivo_tarde {background:rgba(239,68,68,.3);color:#ef4444;}
 .turno-popup-btn.festivo_noche {background:rgba(127,29,29,.5);color:#fca5a5;}
 .turno-popup-btn.it       { background:rgba(107,114,128,.2);color:#9ca3af; }
+.turno-popup-btn.pr       { background:rgba(107,114,128,.2);color:#9ca3af; }
 .turno-popup-cancel {
   margin-top: 10px; width: 100%; padding: 12px;
   background: transparent;
@@ -1483,8 +1486,6 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
       <div class="field">
         <label>Bienios reconocidos (anteriores a 2005)</label>
         <select id="bienios_manual">
-          <option value="8">8 bienios</option>
-          <option value="9">9 bienios</option>
           <option value="10">10 bienios</option>
           <option value="11">11 bienios</option>
           <option value="12">12 bienios</option>
@@ -1688,6 +1689,7 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(239,68,68,.3)"></div>Festivo M/T</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(127,29,29,.5)"></div>Festivo N</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(107,114,128,.3)"></div>Baja IT</div>
+      <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(107,114,128,.3)"></div>Permisos Retribuidos (PR)</div>
     </div>
     <p style="font-size:12px;color:var(--text-dim);margin-top:12px;">Toca un día para cambiar el turno</p>
   </div>
@@ -1969,6 +1971,7 @@ const TURNO_CONFIG = {
 "festivo_tarde": { label: "FT", short: "FT" },
 "festivo_noche": { label: "FN", short: "FN" },
 "it": { label: "IT", short: "IT" },
+"pr": { label: "PR", short: "PR" },
 };
 const TURNOS_ORDER = Object.keys(TURNO_CONFIG);
 // Calcula el número de semana ISO 8601 para una fecha dada
@@ -2092,6 +2095,7 @@ function _buildResumen(conteo, total, outputEl) {
     {nombre:'Festivo N',   turnos:['festivo_noche'],   color:'#fca5a5', icon:'🎆'},
     {nombre:'Vacaciones',  turnos:['vacaciones'],      color:'#60a5fa', icon:'✈️'},
     {nombre:'Baja IT',     turnos:['it'],              color:'#9ca3af', icon:'🏥'},
+    {nombre:'Permisos Retribuidos (PR)', turnos:['pr'], color:'#9ca3af', icon:'📝'},
   ];
   let h2=`<div style="margin-bottom:10px;font-size:12px;color:var(--text-dim)">Total: <strong style="color:var(--text)">${total} días</strong></div><div style="display:flex;flex-direction:column;gap:6px;">`;
   grupos.forEach(g => {
@@ -2263,7 +2267,7 @@ let diasTrabajados = 0, horas_nocturnas = 0, dias_turnicidad = 0,
 dias_transporte = 0, dias_festivo = 0;
 for (const d in datos) {
 const t = datos[d];
-if (t !== "libre" && t !== "vacaciones" && t !== "it") {
+if (t !== "libre" && t !== "vacaciones" && t !== "it" && t !== "pr") {
 diasTrabajados++; dias_turnicidad++; dias_transporte++;
 }
 if (t === "tarde" || t === "festivo_tarde") horas_nocturnas += 1;
@@ -2321,7 +2325,7 @@ const aplicarSindical = document.getElementById("chk_sindical").checked;
 const aplicarSolidario = document.getElementById("chk_solidario").checked;
 const cuotaSindical = aplicarSindical ? parseFloat(document.getElementById("cuota_sindical").value) || 0 : 0;
 const euroSolidario = aplicarSolidario ? parseFloat(document.getElementById("euro_solidario").value) || 0 : 0;
-const bienios = parseInt(document.getElementById("bienios_manual").value) || 8;
+const bienios = parseInt(document.getElementById("bienios_manual").value) || 10;
 const reduccionJornada = getReduccionJornada();
 const plusMensafonicoDias = parseInt(document.getElementById("plus_mensafonico_dias").value) || 0;
 const jornadaPartida = document.getElementById("jornada_partida").value || "";
@@ -2349,7 +2353,7 @@ try {
   html2 += `<div class="card"><div class="card-title">Deducciones</div>`;
   deducciones.forEach(d => { html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.base > 0 ? `<div class="concepto-detail">Base: ${d.base.toFixed(2)} · ${d.porcentaje.toFixed(2)}%</div>` : ''}</div><div class="concepto-importe negative">-${d.importe.toFixed(2)} €</div></div>`; });
   html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total deducciones</span><span class="total-value" style="color:var(--red)">-${totalDeducciones.toFixed(2)} €</span></div><div class="total-row main"><span class="total-label">Líquido</span><span class="total-value" style="color:var(--green)">${liquido.toFixed(2)} €</span></div></div></div>`;
-  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div><div class="info-row"><span class="info-label">Paga extra prorrateada${r.pagasProrrateadas ? ' (incluida en devengos)' : ''}</span><span class="info-value">${pagaExtraBase.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
+  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div><div class="info-row"><span class="info-label">Paga extra prorrateada${r.pagasProrrateadas ? ' (incluida en devengos)' : ''}</span><span class="info-value">${(r.pagasProrrateadas && r.importePagaProrrateada != null ? r.importePagaProrrateada : pagaExtraBase).toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
   html2 += `<div class="card"><div class="card-title">Bases de cotización</div><div class="info-row"><span class="info-label">Base CC</span><span class="info-value">${baseCC.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Base IRPF</span><span class="info-value">${baseIRPF.toFixed(2)} €</span></div></div></div>`;
   document.getElementById("nomina-output").innerHTML = html2;
   // Mostrar botón de exportar PDF
@@ -2496,6 +2500,9 @@ function cargarConfig() {
     else { selPlan.value = 'ninguna'; selMiembros.value = '1'; }
     actualizarResumenPCF();
     actualizarCampoPagas();
+    // Bienios: solo 10, 11 o 12 (si había guardado 8 o 9, pasa a 10)
+    const selBien = document.getElementById('bienios_manual');
+    if (selBien && !selBien.value) selBien.value = '10';
     // Actualizar visibilidad bienios
     const antig = parseInt(document.getElementById('antiguedad').value);
     const bloque = document.getElementById('bloque_bienios');
@@ -2569,6 +2576,7 @@ if (splash) {
       <button class="turno-popup-btn festivo_tarde"  onclick="asignarDesdePopup('festivo_tarde')">🎊 FT</button>
       <button class="turno-popup-btn festivo_noche"  onclick="asignarDesdePopup('festivo_noche')">🎆 FN</button>
       <button class="turno-popup-btn it"             onclick="asignarDesdePopup('it')">🏥 IT</button>
+      <button class="turno-popup-btn pr"             onclick="asignarDesdePopup('pr')">📝 PR</button>
     </div>
     <button class="turno-popup-cancel" onclick="cerrarPopup()">Cancelar</button>
   </div>
