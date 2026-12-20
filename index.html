@@ -578,6 +578,10 @@ html, body {
 }
 
 /* HISTORIAL */
+.historial-detalle { padding: 6px 0 14px; }
+.historial-wrap { border-bottom: 1px solid var(--border); }
+.historial-wrap:last-child { border-bottom: none; }
+.historial-wrap .historial-item { border-bottom: none; }
 .historial-item {
   display: flex;
   justify-content: space-between;
@@ -1688,8 +1692,7 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(59,130,246,.3)"></div>Vacaciones</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(239,68,68,.3)"></div>Festivo M/T</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(127,29,29,.5)"></div>Festivo N</div>
-      <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(107,114,128,.3)"></div>Baja IT</div>
-      <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(107,114,128,.3)"></div>Permisos Retribuidos (PR)</div>
+      <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(107,114,128,.3)"></div>Baja IT / PR</div>
     </div>
     <p style="font-size:12px;color:var(--text-dim);margin-top:12px;">Toca un día para cambiar el turno</p>
   </div>
@@ -1725,7 +1728,7 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
 
   <div class="card">
     <div class="card-title">📑 Permisos y días retribuidos</div>
-    <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">Selecciona el motivo de tu ausencia y consulta los días que te corresponden, según el Artículo 24º del Convenio Colectivo de Cervezas San Miguel (2022-2025) y las mejoras del Estatuto de los Trabajadores. Previo aviso y posterior justificación.</p>
+    <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">Selecciona el motivo de tu ausencia y consulta los días que te corresponden, según el Artículo 24º del Convenio Colectivo de Cervezas San Miguel (2026-2029) y las mejoras del Estatuto de los Trabajadores. Previo aviso y posterior justificación.</p>
 
     <div class="field">
       <label>Motivo del permiso</label>
@@ -1733,8 +1736,8 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
         <option value="">-- Selecciona un motivo --</option>
         <option value="matrimonio">Matrimonio o pareja de hecho</option>
         <option value="nacimiento">Nacimiento de hijo (suspensión, prestación SS)</option>
-        <option value="fallecimiento_1">Fallecimiento de cónyuge, hijos o padres</option>
-        <option value="fallecimiento_2">Fallecimiento de padres políticos, hijos políticos, nietos, abuelos o hermanos del cónyuge</option>
+        <option value="fallecimiento_1">Permiso por duelo: fallecimiento de cónyuge, pareja de hecho, hijos o padres (10 días)</option>
+        <option value="fallecimiento_2">Fallecimiento de otros familiares hasta 2º grado (padres/hijos políticos, nietos, abuelos, hermanos de uno y otro cónyuge)</option>
         <option value="accidente_1">Accidente/enfermedad grave/hospitalización de cónyuge, pareja de hecho, conviviente o hijos</option>
         <option value="accidente_2">Accidente/enfermedad grave/hospitalización de familiar hasta 2º grado</option>
         <option value="fallecimiento_3">Defunción de tíos, tíos políticos o sobrinos</option>
@@ -1744,7 +1747,10 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
         <option value="examenes">Concurrencia a exámenes</option>
         <option value="lactancia">Lactancia de un hijo menor de 9 meses</option>
         <option value="prematuro">Hijo prematuro u hospitalizado tras el parto</option>
-        <option value="cuidado_familiar">Cuidado de cónyuge/pareja/familiar dependiente (4 días/año)</option>
+        <option value="eutanasia">Acompañamiento en la prestación de ayuda para morir (1 día)</option>
+        <option value="cuidados_paliativos">Cuidados paliativos de un familiar (adaptación o reducción de jornada)</option>
+        <option value="reduccion_guarda">Reducción de jornada por guarda legal o cuidado de familiar (no retribuido)</option>
+        <option value="cuidado_familiar">Fuerza mayor por motivos familiares urgentes (4 días/año)</option>
         <option value="visita_medica">Visita médica en horas de trabajo</option>
         <option value="matrimonio_familiar">Matrimonio o comunión de familiares</option>
         <option value="fallecimiento_conyuge_hijos">Fallecimiento del cónyuge con hijos menores</option>
@@ -1775,115 +1781,133 @@ const PERMISOS_DATA = {
     titulo: "Matrimonio o pareja de hecho legalmente constituida",
     dias: "16 días naturales",
     nota: "Posible acumular a vacaciones si hay acuerdo con la Empresa.",
-    fuente: "Art. 24.A Convenio Colectivo"
+    fuente: "Art. 24.A Convenio Colectivo 2026-2029"
   },
   nacimiento: {
-    titulo: "Nacimiento, adopción o acogimiento de hijo (suspensión del contrato, prestación SS al 100%)",
-    dias: "19 semanas por progenitor",
-    nota: "✅ Ampliado de 16 a 19 semanas desde el 1 de enero de 2026 (RD-Ley 9/2025). Distribución: 6 semanas obligatorias e ininterrumpidas tras el parto (a jornada completa), 11 semanas flexibles a disfrutar hasta que el menor cumpla 12 meses, y 2 semanas adicionales de libre disposición hasta que el menor cumpla 8 años. En nacimiento múltiple, +1 semana por progenitor por cada hijo a partir del segundo. Familias monoparentales: 32 semanas. No es un permiso del Artículo 24, sino una suspensión del contrato con prestación de la Seguridad Social.",
-    fuente: "Art. 48 Estatuto de los Trabajadores (RD-Ley 9/2025)"
+    titulo: "Nacimiento, adopción, guarda con fines de adopción o acogimiento (suspensión del contrato, prestación SS al 100%)",
+    dias: "20 semanas por progenitor (34 en familias monoparentales)",
+    nota: "✅ Ampliado de 19 a 20 semanas por progenitor (de 32 a 34 en familias monoparentales). La semana adicional (dos en monoparentales) se reconoce para nacimientos, adopciones, guardas y acogimientos producidos desde el 26 de noviembre de 2026, pero el disfrute y la prestación no se pueden solicitar hasta el 1 de marzo de 2027, y puede disfrutarse acumulada o de forma interrumpida hasta que el menor cumpla 8 años. Distribución: 6 semanas obligatorias e ininterrumpidas tras el parto (a jornada completa), 11 semanas flexibles hasta que el menor cumpla 12 meses y el resto de libre disposición hasta los 8 años. En nacimiento múltiple, +1 semana por progenitor por cada hijo a partir del segundo. No es un permiso del Artículo 24, sino una suspensión del contrato con prestación de la Seguridad Social. Además, el convenio (Art. 24.B) concede 3 días laborables en caso de nacimiento, únicamente si la persona trabajadora no reúne el periodo de carencia para percibir cualquier prestación por el nacimiento. ⚠️ Norma pendiente de convalidación por el Congreso.",
+    fuente: "Art. 48 Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026)"
   },
   fallecimiento_1: {
-    titulo: "Fallecimiento de cónyuge, hijos o padres (consanguíneos)",
-    dias: "3 días laborables",
-    nota: "✅ Con desplazamiento fuera de la provincia: 5 días laborables (3 días del convenio + 2 días de ampliación según art. 37.3.b ET).",
-    fuente: "Art. 24.C Convenio Colectivo + Art. 37.3.b ET"
+    titulo: "Permiso por duelo: fallecimiento de cónyuge, pareja de hecho, padres o hijos (familiares de 1.er grado de consanguinidad)",
+    dias: "10 días laborables",
+    nota: "✅ Nuevo permiso por duelo: 10 días laborables, que pueden disfrutarse dentro de las 4 semanas posteriores al fallecimiento (en días discontinuos si lo prevé la negociación colectiva). Mejora el convenio (Art. 24.C), que fija 3 días laborables (hasta 5 con desplazamiento). Se aplica a los fallecimientos producidos desde el 26 de noviembre de 2026, sin efectos retroactivos. ⚠️ Norma pendiente de convalidación por el Congreso.",
+    fuente: "Art. 37.3.b Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.C del Convenio"
   },
   fallecimiento_2: {
-    titulo: "Fallecimiento de padres políticos, hijos políticos, nietos, abuelos o hermanos de cualquier cónyuge",
-    dias: "2 días laborables",
-    nota: "✅ Con desplazamiento fuera de la provincia: 4 días laborables (2 días del convenio + 2 días de ampliación según art. 37.3.b ET).",
-    fuente: "Art. 24.C Convenio Colectivo + Art. 37.3.b ET"
+    titulo: "Fallecimiento de otros familiares hasta el 2º grado de consanguinidad o afinidad (padres políticos, hijos políticos, nietos, abuelos, hermanos de uno y otro cónyuge…)",
+    dias: "3 días laborables (5 con desplazamiento)",
+    nota: "✅ Mejora del Estatuto: 3 días laborables, ampliables a 5 si existe desplazamiento (el convenio, Art. 24.C, fijaba 2 días + hasta 2 más con desplazamiento). Se aplica a los fallecimientos producidos desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
+    fuente: "Art. 37.3.b Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.C del Convenio"
   },
   accidente_1: {
-    titulo: "Accidente, enfermedad grave, hospitalización o intervención quirúrgica con reposo domiciliario de cónyuge, pareja de hecho, conviviente o hijos",
-    dias: "5 días laborables",
-    nota: "✅ Mejora del Estatuto (art. 37.3.b, RD-Ley 5/2023): el convenio recoge 3 días (5 con desplazamiento fuera de la provincia de Málaga), pero el ET fija 5 días laborables con carácter general (los fines de semana no computan), incluyendo pareja de hecho y convivientes. Se puede tomar en días alternos mientras dure la hospitalización.",
-    fuente: "Art. 37.3.b Estatuto de los Trabajadores (mejora sobre Art. 24.C Convenio)"
+    titulo: "Accidente o enfermedad graves, hospitalización o intervención quirúrgica sin hospitalización que precise reposo domiciliario de cónyuge, pareja de hecho, hijos o conviviente",
+    dias: "5 días",
+    nota: "✅ El convenio no indica si son días laborables o naturales (el Estatuto de los Trabajadores los fija como laborables, sin contar los fines de semana). Cubre también al familiar consanguíneo de la pareja de hecho y a cualquier otra persona que conviva con la persona trabajadora en el mismo domicilio y requiera su cuidado efectivo. En el caso de cónyuge e hijos la licencia se puede tomar en días alternos mientras se mantenga la hospitalización.",
+    fuente: "Art. 24.D Convenio Colectivo 2026-2029"
   },
   accidente_2: {
-    titulo: "Accidente, enfermedad grave, hospitalización o intervención quirúrgica con reposo domiciliario de padres, padres políticos, hijos políticos, nietos, abuelos o hermanos de cualquier cónyuge (hasta 2º grado)",
-    dias: "5 días laborables",
-    nota: "✅ Mejora del Estatuto (art. 37.3.b, RD-Ley 5/2023): el convenio recoge 2 días (4 con desplazamiento fuera de la provincia de Málaga), pero el ET fija 5 días laborables (los fines de semana no computan) para parientes hasta 2º grado de consanguinidad o afinidad.",
-    fuente: "Art. 37.3.b Estatuto de los Trabajadores (mejora sobre Art. 24.C Convenio)"
+    titulo: "Accidente o enfermedad graves, hospitalización o intervención quirúrgica sin hospitalización que precise reposo domiciliario de parientes hasta el 2º grado de consanguinidad o afinidad (padres, padres políticos, hijos políticos, nietos, abuelos, hermanos, hermanos políticos…)",
+    dias: "5 días",
+    nota: "✅ El convenio no indica si son días laborables o naturales (el Estatuto de los Trabajadores los fija como laborables, sin contar los fines de semana). Incluye parientes hasta el 2º grado por consanguinidad o afinidad.",
+    fuente: "Art. 24.D Convenio Colectivo 2026-2029"
   },
   fallecimiento_3: {
     titulo: "Defunción de tíos, tíos políticos o sobrinos",
     dias: "2 días naturales",
     nota: "",
-    fuente: "Art. 24.D Convenio Colectivo"
+    fuente: "Art. 24.E Convenio Colectivo 2026-2029"
   },
   fallecimiento_4: {
     titulo: "Defunción de cuñados",
-    dias: "2 días laborables",
-    nota: "✅ Con desplazamiento fuera de la provincia: 4 días laborables (2 días del convenio + 2 días de ampliación según art. 37.3.b ET, ya que los cuñados son parientes de 2º grado por afinidad).",
-    fuente: "Art. 24.D Convenio Colectivo + Art. 37.3.b ET"
+    dias: "3 días laborables (5 con desplazamiento)",
+    nota: "✅ Los cuñados son parientes de 2º grado por afinidad: aplica el permiso del Estatuto de 3 días laborables, ampliables a 5 con desplazamiento (el convenio, Art. 24.E, fija 2 días laborables). Se aplica a los fallecimientos producidos desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
+    fuente: "Art. 37.3.b Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.E del Convenio"
   },
   mudanza: {
     titulo: "Traslado del domicilio habitual",
     dias: "2 días laborables",
     nota: "",
-    fuente: "Art. 24.E Convenio Colectivo"
+    fuente: "Art. 24.F Convenio Colectivo 2026-2029"
   },
   deber_publico: {
     titulo: "Cumplimiento de un deber inexcusable de carácter público y personal",
     dias: "Tiempo indispensable",
     nota: "Si una norma legal o convencional fija un periodo determinado, se aplicará ese.",
-    fuente: "Art. 24.F Convenio Colectivo"
+    fuente: "Art. 24.G Convenio Colectivo 2026-2029"
   },
   examenes: {
     titulo: "Concurrencia a exámenes",
     dias: "Tiempo necesario",
     nota: "",
-    fuente: "Art. 24.G Convenio Colectivo"
+    fuente: "Art. 24.H Convenio Colectivo 2026-2029"
   },
   lactancia: {
-    titulo: "Lactancia de un hijo menor de 9 meses",
-    dias: "1 hora de ausencia (en 2 fracciones) o reducción de 30 min",
-    nota: "Sustituible por acumulación de hasta 14 días laborables. Si ambos progenitores trabajan en la empresa, 7 días cada uno.",
-    fuente: "Art. 24.H Convenio Colectivo"
+    titulo: "Lactancia de un hijo menor de 9 meses (nacimiento, adopción, guarda con fines de adopción o acogimiento)",
+    dias: "1 hora diaria de ausencia (en 2 fracciones) o reducción de jornada de media hora",
+    nota: "Se incrementa proporcionalmente en los casos múltiples. Se puede sustituir por una reducción de jornada de media hora, al inicio o al final, o acumular la hora diaria de ausencia en jornadas completas. Si dos personas trabajadoras de la misma empresa lo ejercen por el mismo sujeto causante, se estará a lo dispuesto en el Estatuto de los Trabajadores.",
+    fuente: "Art. 24.I Convenio Colectivo 2026-2029"
   },
   prematuro: {
     titulo: "Hijo prematuro u hospitalizado tras el parto",
     dias: "1 hora de ausencia diaria + reducción de hasta 2 horas",
     nota: "Con disminución proporcional del salario en la reducción.",
-    fuente: "Art. 24.I Convenio Colectivo"
+    fuente: "Art. 24.J Convenio Colectivo 2026-2029"
+  },
+  eutanasia: {
+    titulo: "Acompañamiento en la prestación de ayuda para morir (eutanasia)",
+    dias: "1 día retribuido",
+    nota: "✅ Nuevo permiso retribuido para la persona trabajadora designada expresamente por quien recibe la prestación de ayuda para morir, sin exigir parentesco. Aplicación desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
+    fuente: "Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026)"
+  },
+  cuidados_paliativos: {
+    titulo: "Cuidados paliativos de cónyuge, pareja de hecho o familiares hasta el 2º grado",
+    dias: "Adaptación o reducción de jornada",
+    nota: "✅ Derecho a solicitar la adaptación o la reducción de jornada para cuidar a familiares que precisen cuidados paliativos (cónyuge, pareja de hecho o familiares por consanguinidad hasta el 2º grado, incluidos los consanguíneos de la pareja de hecho), con protección de las cotizaciones en los términos de la norma. ⚠️ En la reducción de jornada el salario se reduce proporcionalmente. Aplicación desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
+    fuente: "Art. 37 y 34.8 Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026)"
+  },
+  reduccion_guarda: {
+    titulo: "Reducción de jornada por guarda legal de un menor de 12 años o persona con discapacidad reconocida, o por cuidado directo de un familiar",
+    dias: "Reducción de entre 1/8 y 1/2 de la jornada (con reducción proporcional del salario)",
+    nota: "⚠️ No es un permiso retribuido: el salario se reduce proporcionalmente. Para quien tenga a su cuidado directo un menor de 12 años o una persona con discapacidad reconocida oficialmente que no desempeñe actividad retribuida. Mismo derecho para quien deba encargarse del cuidado directo de un familiar hasta el 2º grado de consanguinidad o afinidad que, por edad, accidente o enfermedad, no pueda valerse por sí mismo y no desempeñe actividad retribuida.",
+    fuente: "Art. 24.K Convenio Colectivo 2026-2029"
   },
   cuidado_familiar: {
-    titulo: "Ausencias retribuidas para cuidado de cónyuge, pareja de hecho o familiar hasta 2º grado que no pueda valerse por sí mismo y no tenga actividad retribuida",
-    dias: "4 días al año (horas equivalentes)",
-    nota: "✅ Mejora del Estatuto (art. 37.3.f, RD-Ley 5/2023): permiso adicional no recogido expresamente en el convenio, retribuido conforme a convenio o acuerdo de empresa.",
-    fuente: "Art. 37.3.f Estatuto de los Trabajadores"
+    titulo: "Ausencia por fuerza mayor por motivos familiares urgentes (enfermedad o accidente de familiares o convivientes que hagan indispensable su presencia inmediata)",
+    dias: "Horas de ausencia equivalentes a 4 días al año",
+    nota: "✅ Recogido en el convenio: las horas de ausencia por estas causas son retribuidas, equivalentes a cuatro días al año, conforme a lo establecido en convenio colectivo o, en su defecto, por acuerdo entre la empresa y la representación legal de las personas trabajadoras, aportando la persona trabajadora, en su caso, acreditación del motivo de ausencia.",
+    fuente: "Art. 24.Q Convenio Colectivo 2026-2029"
   },
   visita_medica: {
     titulo: "Visita médica en horas de trabajo (Seguridad Social)",
     dias: "Tiempo necesario",
-    nota: "Médico privado: máximo 10 horas retribuidas al año.",
-    fuente: "Art. 24.K Convenio Colectivo"
+    nota: "Se retribuye el tiempo necesario con la presentación del parte de visita impreso facilitado por la Empresa, cumplimentado por el médico de la Seguridad Social. Si la visita es a un facultativo privado, el máximo retribuido anual es de 10 horas.",
+    fuente: "Art. 24.L Convenio Colectivo 2026-2029"
   },
   matrimonio_familiar: {
     titulo: "Matrimonio de padres, hijos, hermanos, hermanos políticos, nietos, o comuniones de hijos/nietos",
     dias: "1 día",
     nota: "Siempre que la celebración sea en día laborable para quien solicita.",
-    fuente: "Art. 24.L Convenio Colectivo"
+    fuente: "Art. 24.M Convenio Colectivo 2026-2029"
   },
   fallecimiento_conyuge_hijos: {
     titulo: "Fallecimiento del cónyuge con hijos menores de edad",
     dias: "Hasta 1 mes",
     nota: "Licencia con sueldo y reserva del puesto de trabajo, desde la fecha del fallecimiento.",
-    fuente: "Art. 24.M Convenio Colectivo"
+    fuente: "Art. 24.N Convenio Colectivo 2026-2029"
   },
   situacion_extraordinaria: {
     titulo: "Situación personal extraordinaria justificada",
     dias: "Hasta 15 días al año (NO retribuido)",
     nota: "Sujeto a autorización de la Empresa.",
-    fuente: "Art. 24.N Convenio Colectivo"
+    fuente: "Art. 24.O Convenio Colectivo 2026-2029"
   },
   permiso_climatico: {
     titulo: "Permiso climático: imposibilidad de acceder al centro de trabajo por recomendaciones, limitaciones o prohibiciones de desplazamiento de las autoridades, o riesgo grave e inminente",
     dias: "Hasta 4 días",
-    nota: "Tras los 4 días, el permiso se prolonga hasta que desaparezcan las circunstancias. No recogido en el convenio.",
-    fuente: "Art. 37.3.g Estatuto de los Trabajadores"
+    nota: "Transcurridos los 4 días, el permiso se prolonga hasta que desaparezcan las circunstancias que lo justificaron, sin perjuicio de la posibilidad de la empresa de aplicar una suspensión del contrato o una reducción de jornada por fuerza mayor (art. 47.6 ET).",
+    fuente: "Art. 24.P Convenio Colectivo 2026-2029 (y Art. 37.3.g ET)"
   },
   donacion_organos: {
     titulo: "Actos preparatorios de donación de órganos o tejidos",
@@ -2309,6 +2333,25 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 
+/* Construye el HTML completo de una nómina a partir del resultado del Worker (se usa al calcular y desde el historial) */
+function construirHtmlNomina(r) {
+  const { devengos, totalDevengos, deducciones, totalDeducciones, liquido, pagaExtraBase, baseCC, baseIRPF, especieCerveza, planPensiones, seguroPCF, reduccionJornada: redResult } = r;
+  const badgeRed = redResult > 0
+    ? `<div style="display:inline-block;margin-top:6px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);border-radius:6px;padding:3px 10px;font-size:11px;color:#f59e0b;font-weight:600;">⚠️ Reducción de jornada ${redResult}%</div>`
+    : '';
+  let html2 = `<div class="nomina-output">`;
+  html2 += `<div class="liquido-card"><div class="liquido-label">Líquido a percibir</div><div class="liquido-amount"><span>€ </span>${liquido.toFixed(2)}</div>${badgeRed}</div>`;
+  html2 += `<div class="card"><div class="card-title">Devengos</div>`;
+  devengos.forEach(d => { const neg = d.importe < 0; html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.precio ? `<div class="concepto-detail">${d.precio.toFixed(2)} × ${d.cantidad}</div>` : ''}</div><div class="concepto-importe ${neg?'negative':''}">${neg?'-':''}${Math.abs(d.importe).toFixed(2)} €</div></div>`; });
+  html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total devengos</span><span class="total-value">${totalDevengos.toFixed(2)} €</span></div></div></div>`;
+  html2 += `<div class="card"><div class="card-title">Deducciones</div>`;
+  deducciones.forEach(d => { html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.base > 0 ? `<div class="concepto-detail">Base: ${d.base.toFixed(2)} · ${d.porcentaje.toFixed(2)}%</div>` : ''}</div><div class="concepto-importe negative">-${d.importe.toFixed(2)} €</div></div>`; });
+  html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total deducciones</span><span class="total-value" style="color:var(--red)">-${totalDeducciones.toFixed(2)} €</span></div><div class="total-row main"><span class="total-label">Líquido</span><span class="total-value" style="color:var(--green)">${liquido.toFixed(2)} €</span></div></div></div>`;
+  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div><div class="info-row"><span class="info-label">Paga extra prorrateada${r.pagasProrrateadas ? ' (incluida en devengos)' : ''}</span><span class="info-value">${(r.pagasProrrateadas && r.importePagaProrrateada != null ? r.importePagaProrrateada : pagaExtraBase).toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
+  html2 += `<div class="card"><div class="card-title">Bases de cotización</div><div class="info-row"><span class="info-label">Base CC</span><span class="info-value">${baseCC.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Base IRPF</span><span class="info-value">${baseIRPF.toFixed(2)} €</span></div></div></div>`;
+  return html2;
+}
+
 async function generarNomina() {
 const mes = parseInt(document.getElementById("mes_nomina").value);
 const anio = parseInt(document.getElementById("anio_nomina").value);
@@ -2341,25 +2384,13 @@ try {
   if (!resp.ok) throw new Error("Error servidor: " + resp.status);
   const r = await resp.json();
   if (r.error) throw new Error(r.error);
-  const { devengos, totalDevengos, deducciones, totalDeducciones, liquido, pagaExtraBase, baseCC, baseIRPF, especieCerveza, planPensiones, seguroPCF, reduccionJornada: redResult } = r;
-  const badgeRed = redResult > 0
-    ? `<div style="display:inline-block;margin-top:6px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);border-radius:6px;padding:3px 10px;font-size:11px;color:#f59e0b;font-weight:600;">⚠️ Reducción de jornada ${redResult}%</div>`
-    : '';
-  let html2 = `<div class="nomina-output">`;
-  html2 += `<div class="liquido-card"><div class="liquido-label">Líquido a percibir</div><div class="liquido-amount"><span>€ </span>${liquido.toFixed(2)}</div>${badgeRed}</div>`;
-  html2 += `<div class="card"><div class="card-title">Devengos</div>`;
-  devengos.forEach(d => { const neg = d.importe < 0; html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.precio ? `<div class="concepto-detail">${d.precio.toFixed(2)} × ${d.cantidad}</div>` : ''}</div><div class="concepto-importe ${neg?'negative':''}">${neg?'-':''}${Math.abs(d.importe).toFixed(2)} €</div></div>`; });
-  html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total devengos</span><span class="total-value">${totalDevengos.toFixed(2)} €</span></div></div></div>`;
-  html2 += `<div class="card"><div class="card-title">Deducciones</div>`;
-  deducciones.forEach(d => { html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.base > 0 ? `<div class="concepto-detail">Base: ${d.base.toFixed(2)} · ${d.porcentaje.toFixed(2)}%</div>` : ''}</div><div class="concepto-importe negative">-${d.importe.toFixed(2)} €</div></div>`; });
-  html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total deducciones</span><span class="total-value" style="color:var(--red)">-${totalDeducciones.toFixed(2)} €</span></div><div class="total-row main"><span class="total-label">Líquido</span><span class="total-value" style="color:var(--green)">${liquido.toFixed(2)} €</span></div></div></div>`;
-  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div><div class="info-row"><span class="info-label">Paga extra prorrateada${r.pagasProrrateadas ? ' (incluida en devengos)' : ''}</span><span class="info-value">${(r.pagasProrrateadas && r.importePagaProrrateada != null ? r.importePagaProrrateada : pagaExtraBase).toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
-  html2 += `<div class="card"><div class="card-title">Bases de cotización</div><div class="info-row"><span class="info-label">Base CC</span><span class="info-value">${baseCC.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Base IRPF</span><span class="info-value">${baseIRPF.toFixed(2)} €</span></div></div></div>`;
+  const html2 = construirHtmlNomina(r);
+  const liquido = r.liquido;
   document.getElementById("nomina-output").innerHTML = html2;
   // Mostrar botón de exportar PDF
   const btnPdf = document.getElementById("btn-exportar-pdf");
   if (btnPdf) btnPdf.style.display = "flex";
-  guardarNominaEnHistorial({ fecha: new Date().toLocaleDateString(), categoria, porcentaje, liquido });
+  guardarNominaEnHistorial({ fecha: new Date().toLocaleDateString(), categoria, porcentaje, liquido, mes, anio, centro, resultado: r });
   mostrarHistorial();
   setTimeout(() => document.getElementById("nomina-output").scrollIntoView({ behavior:'smooth' }), 100);
 } catch(err) {
@@ -2371,6 +2402,11 @@ const lista = JSON.parse(localStorage.getItem("historialNominas") || "[]");
 lista.push(nomina);
 localStorage.setItem("historialNominas", JSON.stringify(lista));
 }
+const MESES_HIST = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function nombreCentroHist(c) { return ({malaga:'Málaga', lleida:'Lleida', burgos:'Burgos'})[c] || c; }
+function tituloNominaHist(n) {
+  return (n.mes && n.anio ? MESES_HIST[n.mes - 1] + ' ' + n.anio + ' · ' : '') + n.categoria + ' · ' + n.porcentaje + '%' + (n.centro ? ' · ' + nombreCentroHist(n.centro) : '');
+}
 function mostrarHistorial() {
 const lista = JSON.parse(localStorage.getItem("historialNominas") || "[]");
 const out = document.getElementById("historial-output");
@@ -2379,16 +2415,42 @@ out.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>N
 return;
 }
 out.innerHTML = lista.map((n, i) => `
+<div class="historial-wrap">
 <div class="historial-item">
-<div class="historial-info">
-<div class="historial-cat">${n.categoria}</div>
-<div class="historial-date">${n.fecha}</div>
-<div class="historial-pct">${n.porcentaje}%</div>
+<div class="historial-info" ${n.resultado ? `onclick="verNominaHistorial(${i})" style="cursor:pointer"` : ''}>
+<div class="historial-cat">${n.mes && n.anio ? MESES_HIST[n.mes - 1] + ' ' + n.anio + ' · ' : ''}${n.categoria}</div>
+<div class="historial-date">${n.fecha}${n.centro ? ' · ' + nombreCentroHist(n.centro) : ''}</div>
+<div class="historial-pct">${n.porcentaje}%${n.resultado ? ' · toca para ver el detalle' : ''}</div>
 </div>
 <div class="historial-amount">${n.liquido.toFixed(2)} €</div>
+${n.resultado ? `<div class="delete-btn" title="Descargar PDF" onclick="exportarPDFHistorial(${i})">📄</div>` : ''}
 <div class="delete-btn" onclick="borrarNomina(${i})">🗑</div>
 </div>
+<div class="historial-detalle" id="hist-det-${i}" style="display:none"></div>
+</div>
 `).join('');
+}
+function verNominaHistorial(i) {
+const lista = JSON.parse(localStorage.getItem("historialNominas") || "[]");
+const n = lista[i]; if (!n || !n.resultado) return;
+const det = document.getElementById("hist-det-" + i);
+if (det.style.display === "none") {
+  if (!det.innerHTML) det.innerHTML = construirHtmlNomina(n.resultado) +
+    `<button class="btn btn-secondary" style="margin-top:4px" onclick="exportarPDFHistorial(${i})">📄 Descargar esta nómina en PDF</button>`;
+  det.style.display = "block";
+} else { det.style.display = "none"; }
+}
+function exportarPDFHistorial(i) {
+const lista = JSON.parse(localStorage.getItem("historialNominas") || "[]");
+const n = lista[i]; if (!n || !n.resultado) return;
+const out = document.getElementById("nomina-output");
+const copia = out.innerHTML;
+const restaurar = function() { out.innerHTML = copia; window.removeEventListener('afterprint', restaurar); };
+window.addEventListener('afterprint', restaurar);
+out.innerHTML = `<div class="card"><div class="card-title">Nómina simulada · ${tituloNominaHist(n)}</div></div>` + construirHtmlNomina(n.resultado);
+document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+document.getElementById('nomina').classList.add('active');
+setTimeout(function() { window.print(); }, 120);
 }
 function borrarNomina(index) {
 const lista = JSON.parse(localStorage.getItem("historialNominas") || "[]");
