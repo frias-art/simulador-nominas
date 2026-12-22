@@ -525,6 +525,7 @@ html, body {
 .cal-cell.noche { background: rgba(139,92,246,.2); border-color: rgba(139,92,246,.4); color: #a78bfa; }
 .cal-cell.tarde2 { background: rgba(234,88,12,.25); border-color: rgba(234,88,12,.5); color: #fb923c; }
 .cal-cell.vacaciones { background: rgba(59,130,246,.25); border-color: rgba(59,130,246,.5); color: #60a5fa; }
+.cal-cell.descanso_festivo { background: rgba(59,130,246,.25); border: 1px dashed rgba(96,165,250,.8); color: #60a5fa; }
 .cal-cell.festivo_manana { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.4); color: #f87171; }
 .cal-cell.festivo_tarde { background: rgba(239,68,68,.3); border-color: rgba(239,68,68,.5); color: #ef4444; }
 .cal-cell.festivo_noche { background: rgba(127,29,29,.5); border-color: rgba(239,68,68,.4); color: #fca5a5; }
@@ -740,6 +741,38 @@ html, body {
   color: var(--blue-mid) !important;
   font-weight: 500;
 }
+
+
+/* ── PESTAÑA CONVENIO 2026/29 ── */
+.nav-tab .tab-svg { display:block; margin:0 auto 2px; }
+.nav-tab-conv { white-space: normal; line-height: 1.1; font-size: 11px; }
+.conv-portada { text-align:center; background: linear-gradient(160deg, rgba(0,85,204,.25), rgba(139,0,0,.18)); }
+.conv-portada-icono { color: var(--blue-mid); margin-bottom: 6px; }
+.conv-portada-icono svg { display:inline-block; }
+.conv-portada-titulo { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+.conv-portada-sub { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.conv-claves { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.conv-clave { background: var(--input-bg); border:1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
+.conv-clave b { display:block; font-size: 15px; color: var(--blue-mid); margin-bottom: 3px; font-family:'IBM Plex Mono', monospace; }
+.conv-clave span { font-size: 11px; color: var(--text-dim); line-height: 1.35; display:block; }
+.conv-buscar { width:100%; box-sizing:border-box; margin: 12px 0 10px; padding: 11px 12px; border-radius: var(--radius-sm); border:1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 14px; }
+.conv-sec { border:1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; background: rgba(255,255,255,.02); }
+.conv-sec summary { cursor:pointer; padding: 12px; font-size: 13px; font-weight: 600; list-style: none; }
+.conv-sec summary::-webkit-details-marker { display:none; }
+.conv-sec summary::after { content:'▾'; float:right; color: var(--text-dim); }
+.conv-sec[open] summary::after { content:'▴'; }
+.conv-sec[open] summary { border-bottom:1px solid var(--border); }
+.conv-body { padding: 4px 12px 12px; font-size: 13px; line-height: 1.5; }
+.conv-body h4 { margin: 14px 0 4px; font-size: 12px; color: var(--blue-mid); text-transform: uppercase; letter-spacing: .6px; }
+.conv-body ul { margin: 6px 0 4px; padding-left: 18px; }
+.conv-body li { margin-bottom: 7px; }
+.conv-nota { font-size: 11px; color: var(--text-dim); margin: 8px 0; }
+.conv-tabla-wrap { overflow-x:auto; margin: 8px 0; }
+.conv-tabla { border-collapse: collapse; width: 100%; font-size: 11px; min-width: 460px; }
+.conv-tabla th, .conv-tabla td { border:1px solid var(--border); padding: 5px 6px; text-align: right; white-space: nowrap; }
+.conv-tabla th { background: rgba(59,130,246,.15); text-align:center; }
+.conv-tabla td:first-child, .conv-tabla td:nth-child(2) { text-align:left; }
+@media print { #convenio { display: none !important; } }
 
 /* ── ESTILOS DE IMPRESIÓN / PDF ── */
 @media print {
@@ -1165,6 +1198,11 @@ body.login-active { position:fixed; width:100%; overflow:hidden; }
 .turno-popup-btn.tarde2   { background:rgba(234,88,12,.25); color:#fb923c; }
 .turno-popup-btn.noche    { background:rgba(139,92,246,.2); color:#a78bfa; }
 .turno-popup-btn.vacaciones{ background:rgba(59,130,246,.25);color:#60a5fa;}
+.turno-popup-btn.descanso_festivo{ background:rgba(59,130,246,.25);color:#60a5fa; border-style:dashed; border-color:rgba(96,165,250,.8); }
+.turno-popup-btn.vac_menu{ background:rgba(59,130,246,.25);color:#60a5fa; font-size:12px; padding:12px 2px; white-space:nowrap; }
+.turno-popup-sub { display:none; }
+.turno-popup-sub-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.turno-popup-sub-grid .turno-popup-btn { padding:18px 6px; font-size:14px; }
 .turno-popup-btn.festivo_manana{background:rgba(239,68,68,.2);color:#f87171;}
 .turno-popup-btn.festivo_tarde {background:rgba(239,68,68,.3);color:#ef4444;}
 .turno-popup-btn.festivo_noche {background:rgba(127,29,29,.5);color:#fca5a5;}
@@ -1434,6 +1472,9 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
     <div class="nav-tab" onclick="openTab('permisos',this)">
       <span class="tab-icon">📑</span>Permisos
     </div>
+    <div class="nav-tab nav-tab-conv" onclick="openTab('convenio',this)">
+      <span class="tab-icon"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 2.5h12.2A2.3 2.3 0 0 1 19.5 4.8v14.9H7.3A2.3 2.3 0 0 0 5 22V2.5z" fill="currentColor" opacity=".22"/><path d="M5 2.5h12.2a2.3 2.3 0 0 1 2.3 2.3v14.9H7.3A2.3 2.3 0 0 0 5 22V2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 22a2.3 2.3 0 0 1 2.3-2.3h12.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 22.2h12.3M7.5 21h12.3" stroke="currentColor" stroke-width=".9" opacity=".75"/><path d="M12.3 6v7M9.8 8.4h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 4v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>Convenio 2026/29
+    </div>
   </div>
 </div>
 
@@ -1689,7 +1730,7 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(34,197,94,.3)"></div>Mañana</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(245,158,11,.3)"></div>Tarde</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(139,92,246,.3)"></div>Noche</div>
-      <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(59,130,246,.3)"></div>Vacaciones</div>
+      <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(59,130,246,.3)"></div>Vacaciones / Descanso Festivo</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(239,68,68,.3)"></div>Festivo M/T</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(127,29,29,.5)"></div>Festivo N</div>
       <div class="leyenda-item"><div class="leyenda-dot" style="background:rgba(107,114,128,.3)"></div>Baja IT / PR</div>
@@ -1775,6 +1816,58 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
 
 </div>
 
+<!-- ==================== CONVENIO 2026/29 ==================== -->
+<div id="convenio" class="tab-content">
+
+  <div class="card conv-portada">
+    <div class="conv-portada-icono"><svg class="tab-svg" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M5 2.5h12.2A2.3 2.3 0 0 1 19.5 4.8v14.9H7.3A2.3 2.3 0 0 0 5 22V2.5z" fill="currentColor" opacity=".22"/><path d="M5 2.5h12.2a2.3 2.3 0 0 1 2.3 2.3v14.9H7.3A2.3 2.3 0 0 0 5 22V2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 22a2.3 2.3 0 0 1 2.3-2.3h12.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 22.2h12.3M7.5 21h12.3" stroke="currentColor" stroke-width=".9" opacity=".75"/><path d="M12.3 6v7M9.8 8.4h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 4v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div class="conv-portada-titulo">Convenio Colectivo 2026-2029</div>
+    <div class="conv-portada-sub">Cervezas San Miguel, S.L.U. · Centros de Lleida, Málaga y Burgos<br>Firmado en Madrid el 7 de septiembre de 2026</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Lo esencial de un vistazo</div>
+    <div class="conv-claves">
+      <div class="conv-clave"><b>2026-2029</b><span>Vigencia: 1/1/2026 a 31/12/2029</span></div>
+      <div class="conv-clave"><b>+1,5 % y +294 €</b><span>2026: subida fija y lineal anual al plus convenio</span></div>
+      <div class="conv-clave"><b>+2 %</b><span>2027, más revisión por IPC de 2026 (máx. 0,5 %)</span></div>
+      <div class="conv-clave"><b>4 pagas</b><span>Desde 2027 se pueden prorratear en 12 meses (irrevocable)</span></div>
+      <div class="conv-clave"><b>25 días</b><span>Vacaciones laborables al año</span></div>
+      <div class="conv-clave"><b>40 h</b><span>Jornada semanal de lunes a viernes</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Resumen por capítulos</div>
+    <input id="conv-buscar" class="conv-buscar" type="search" placeholder="🔎 Buscar en el convenio (ej. vacaciones, nocturnidad…)" oninput="filtrarConvenio(this.value)" autocomplete="off">
+    <div id="conv-sin-resultados" class="conv-nota" style="display:none">No hay resultados para esa búsqueda.</div>
+    <div id="conv-lista">
+<details class="conv-sec"><summary>⚖️ Capítulo I · Disposiciones generales (arts. 1-8)</summary><div class="conv-body"><ul><li><b>Ámbito:</b> todo el personal de los centros de producción de <b>Lleida, Málaga y Burgos</b> de Cervezas San Miguel, S.L.U. Quedan fuera los cargos de alta dirección y el personal directivo del grupo 1.º de cotización.</li><li><b>Vigencia:</b> del <b>1 de enero de 2026 al 31 de diciembre de 2029</b>, con independencia de la fecha de publicación en el BOE.</li><li><b>Prórroga:</b> si nadie lo denuncia con 3 meses de antelación, se prorroga tácitamente. En ese caso las tablas suben el IPC del año anterior.</li><li><b>Compensación y absorción:</b> las condiciones económicas pactadas se consideran en su conjunto. Las condiciones personales que superen lo pactado se mantienen «ad personam».</li><li><b>Unidad de convenio:</b> lo pactado es un todo orgánico e indivisible.</li><li><b>Derecho supletorio:</b> Estatuto de los Trabajadores y Laudo arbitral de 27/03/1996 (clasificación profesional y régimen disciplinario).</li><li><b>Ultraactividad:</b> al terminar el convenio, y mientras no se negocie el siguiente, siguen vigentes las cláusulas normativas y las obligacionales.</li><li><b>Comisión Mixta de Interpretación (paritaria):</b> se reúne a petición de cualquiera de las partes con un mínimo de 8 días de antelación.</li></ul></div></details>
+<details class="conv-sec"><summary>🏭 Capítulo II · Organización del trabajo (arts. 9-10)</summary><div class="conv-body"><ul><li>La organización del trabajo es facultad exclusiva de la Dirección de la Empresa.</li><li>Para cualquier modificación o implantación de sistemas de trabajo que afecte sustancialmente a la generalidad de la plantilla (por ejemplo, a la duración del tiempo de trabajo), es <b>preceptivo acordarlo con el Comité Intercentros o de Centro</b>, salvo urgencia o inaplazable necesidad.</li></ul></div></details>
+<details class="conv-sec"><summary>🎓 Capítulo III · Clasificación y formación (arts. 11-13)</summary><div class="conv-body"><ul><li><b>Grupos profesionales:</b> Directivo, Técnico, Administrativo, Comercial y Obrero.</li><li><b>Grupo obrero:</b> Oficial de Primera-Jefe/a de Equipo, Oficial de Primera, de Segunda, de Tercera, Auxiliar 1.ª y Auxiliar 2.ª.</li><li><b>Promoción (obreros, técnicos y administrativos):</b> Aux. 2.ª: 2 años de permanencia · Aux. 1.ª: 5 años · Of. 3.ª a Of. 2.ª: 5 años · Of. 2.ª a Of. 1.ª: máximo 7 años. La empresa puede promocionar antes. El acceso a Oficial 1.ª A Administrativo/Técnico es de designación exclusiva de la empresa.</li><li><b>Documentos:</b> certificados y hojas de salario hacen constar el grupo y la categoría.</li><li><b>Formación:</b> Comisión Paritaria de Formación (3 representantes por parte). Si la formación para el puesto es fuera de jornada, se compensa con horas de descanso en igual número. Ayudas a estudios equivalentes a la matrícula (50 % al matricularse y 50 % al terminar con aprovechamiento).</li><li>La empresa cubrirá los puestos con plantilla fija y aprovechará antes los conocimientos internos que contratar personal externo.</li></ul></div></details>
+<details class="conv-sec"><summary>🕒 Capítulo IV · Jornada, horarios y descansos (arts. 14-16)</summary><div class="conv-body"><h4>Art. 14 · Jornada y horario</h4><ul><li><b>Obreros:</b> 40 horas semanales de lunes a viernes, con 25 minutos de descanso a cargo de la empresa, en turnos rotativos de 8 horas.</li><li>Secciones de Refrigeración, Calderas, Control de Temperaturas Fermentación/Fabricación y Estación Depuradora de Aguas Residuales y de Procesos: jornada de lunes a domingo, con su descanso semanal.</li><li><b>Técnico-Administrativo:</b> 40 horas semanales de lunes a viernes, jornada continua con 25 minutos de descanso. El personal administrativo trabaja entre las 7:00 y las 16:00. Almacén de Ventas y Almacén General cubren de 7:00 a 19:00 por turnos.</li><li><b>Jornada partida (voluntaria):</b> compensación de <b>470,88 €/mes</b> en 12 mensualidades (incluye transporte y comida) <b>o</b> <b>371,88 €/mes</b> en 12 mensualidades más los vales de comida de los días laborables. Si es menos de un año, se paga la parte proporcional. El personal administrativo (no técnico ni de logística) puede hacerla de lunes a jueves (8:30 h) y los viernes 6 h en continua, sin perder el plus.</li><li><b>Técnico de Laboratorio:</b> lunes a viernes, y 3 turnos que cubran 24 horas cuando sea necesario (salvo quien no lo viniera haciendo).</li><li><b>Ampliación a lunes-domingo (1 abril - 30 septiembre):</b> solo si ya están cubiertos los 15 turnos semanales de la sección o línea (salvo fuerza mayor o avería). Se pueden añadir turnos el sábado y el domingo. Quedan excluidas del sábado, domingo y festivo las personas que lo solicitaron por escrito antes del 30/01/2005.</li><li><b>Cuarto turno / turno cerrado / 21 turnos:</b> mínimo 28 días, hasta 4 ciclos por instalación o equipo. Si no hay voluntarios se designa de forma rotativa entre quien conozca el puesto, con 72 horas de antelación. El Comité será informado con al menos 7 días de antelación (duración, cuadrante y motivo).</li><li>Fuera de abril-septiembre, y sin voluntarios entre los no excluidos: hasta 4 fines de semana por equipo y persona, sin la noche del sábado, y hasta 2 ciclos de 28 días de cuarto turno (salvo Semana Santa y del 24 de diciembre al 6 de enero), siempre con consentimiento voluntario.</li></ul><h4>Art. 15 · Trabajo a turnos</h4><ul><li>La rotación debe hacerse en condiciones de total igualdad. La asignación de turno se conoce con al menos <b>4 días naturales</b> de antelación. Con carácter general se asignan turnos de mañana y tarde; el de noche solo si están cubiertos los de mañana y tarde.</li></ul><h4>Art. 16 · Puentes, vacaciones y festivos</h4><ul><li><b>Puentes:</b> el 24 y el 31 de diciembre se consideran festivos a todos los efectos. Si caen en sábado, domingo o festivo, pasan al día laborable anterior (con guardia de carga voluntaria). Además, <b>un puente anual</b> durante la vigencia (nunca en junio, julio o agosto) y <b>2 días personales al año</b>, de mutuo acuerdo.</li><li><b>Vacaciones:</b> <b>25 días laborables</b> al año (de enero a diciembre). Se pueden disfrutar 2 semanas naturales en verano (15 de junio a 30 de septiembre), siempre empezando en lunes. El resto, de una vez o en periodos de 1 y 2 semanas. La solicitud del ejercicio siguiente debe hacerse antes del 30 de noviembre.</li><li><b>Vacaciones de verano en otros meses</b> (alternativas no compatibles): (1) en enero, febrero, marzo, octubre o noviembre, para envasado, fabricación y laboratorio: solicitud antes del 30/11, respuesta antes del 31/12, con <b>prima de 395,89 € por semana</b> o un día adicional de vacaciones por semana; (2) obreros (salvo mantenimiento) que hagan todas las vacaciones en enero, febrero y marzo: <b>prima de 577,32 €</b>; (3) poner a disposición de la empresa la fijación completa del periodo: <b>prima de 577,32 €</b>.</li><li><b>Festivos en sábado:</b> en 2026, como máximo 1 día adicional. <b>Desde 2027</b>, si uno o dos festivos del calendario oficial caen en sábado en cualquiera de los tres centros, se reconoce <b>1 día de descanso adicional por cada uno</b> (máximo 2 al año), fijado en el calendario o con preaviso de 15 días, preferentemente lunes o viernes. Cada centro negocia anualmente el calendario para trasladar festivos de entre semana al lunes o viernes.</li></ul></div></details>
+<details class="conv-sec" open><summary>💶 Capítulo V · Régimen retributivo (arts. 17-21)</summary><div class="conv-body"><h4>Art. 17 · Estructura salarial</h4><ul><li><b>Salario base:</b> por día (grupo obrero) o por mes (resto).</li><li><b>Plus convenio:</b> mensual; se cobra también en vacaciones y en las pagas extraordinarias.</li><li><b>Complemento de puesto:</b> plus de jefe/a de equipo o encargado de sección. <b>De vencimiento superior al mes:</b> pagas extraordinarias. <b>De cantidad o calidad:</b> horas extra, turnicidad, nocturnidad, trabajo en festivos, mensáfono y jornada partida.</li><li>El precio de los pluses variables incluye la parte proporcional de vacaciones.</li></ul><h4>Art. 18 · Pagas extraordinarias</h4><ul><li><b>4 pagas extraordinarias</b> al año, los días <b>15 de marzo, junio, septiembre y diciembre</b>, de una mensualidad completa (salario base + plus convenio).</li><li><b>Desde el 1 de enero de 2027</b> se mantiene el derecho a las 4 pagas, pero <b>prorrateadas en las 12 mensualidades</b> (o, en su caso, los conceptos que hasta ahora se cobraban en las pagas).</li><li>Quien ya cobraba las 4 pagas sin prorratear puede <b>optar</b> por (i) mantenerlas sin prorratear en las fechas de siempre o (ii) cobrarlas en 12 mensualidades, liquidando las pagas devengadas y no cobradas. <b>Si se opta por prorratear, no se puede volver atrás.</b> Hay que comunicarlo a Personas, Cultura y Organización <b>antes del 1 de diciembre del año anterior</b>.</li><li>Para cobrar la paga íntegra hay que llevar 12 meses consecutivos en la empresa; si no, se paga en proporción al tiempo trabajado.</li><li>La supresión de antigüedad y el complemento fijo compensatorio se incluyen también en las pagas extraordinarias (Disposición Adicional Quinta).</li></ul><h4>Art. 19 · Plus jefe/a de equipo - encargado de sección</h4><ul><li>Retribución mensual (12 mensualidades) de <b>677,63 €</b> brutos en 2026 para quien ejerza de forma continuada el control de un grupo de personas. Si es menos de un año, se paga la parte proporcional.</li></ul><h4>Art. 20 · Cantidad y calidad de trabajo (importes 2026)</h4><ul><li><b>Plus de turnicidad:</b> <b>7,42 €</b> brutos por cada día de trabajo efectivo con turnos rotativos de mañana, tarde y noche. Sube igual que los demás conceptos.</li><li><b>Plus de nocturnidad:</b> <b>4,73 €</b> brutos por hora trabajada entre las 22:00 y las 6:00 (personal a turnos). Para 2027: revisión salarial del convenio <b>+ 0,25 € brutos</b>.</li><li><b>Mensáfono:</b> <b>148,47 €</b> brutos por día de guardia (fuera de jornada, atendiendo llamadas de fábrica), además de las horas que se realicen.</li><li><b>Plus de jornada partida:</b> el fijado en las tablas anuales.</li><li><b>Sábado, domingo o festivo (opción 1, por defecto):</b> un día de descanso por cada jornada de 8 horas y <b>193,65 €</b> (mañana y tarde; incluye el transporte del día). El descanso se disfruta de mutuo acuerdo dentro de los 4 meses siguientes, en la «bolsa general». Se puede pedir sustituir el importe por 1 día de «descanso sustitutorio» (máximo 5 días pendientes; si el 31 de marzo siguiente no se ha disfrutado, se abona en abril).</li><li><b>Opción 2:</b> cobrar un importe por hora según categoría (tabla inferior). Se elige antes del 31 de enero de cada año; si no se comunica, se aplica la opción 1.</li><li><b>Horas extraordinarias:</b> se procurará reducirlas al máximo; se pagan según la tabla inferior o, si se alcanza el tope legal, se compensan con descanso.</li></ul><div class="conv-tabla-wrap"><table class="conv-tabla"><thead><tr><th>Categoría</th><th>Hora extra</th><th>Hora sáb./dom./festivo (opción 2)</th></tr></thead><tbody><tr><td>Oficial 1.º Adm./Técnico</td><td>28,76 €</td><td>43,15 €</td></tr><tr><td>Oficial 2.º Adm./Técnico</td><td>25,13 €</td><td>37,69 €</td></tr><tr><td>Auxiliar Adm./Técnico</td><td>23,42 €</td><td>35,13 €</td></tr><tr><td>Auxiliar 2.ª Adm./Técnico</td><td>22,85 €</td><td>34,27 €</td></tr><tr><td>Oficial 1.º J.E.</td><td>27,90 €</td><td>41,85 €</td></tr><tr><td>Oficial 1.º Obrero</td><td>25,75 €</td><td>38,63 €</td></tr><tr><td>Oficial 2.º Obrero</td><td>24,60 €</td><td>36,90 €</td></tr><tr><td>Oficial 3.º Obrero</td><td>23,91 €</td><td>35,87 €</td></tr><tr><td>Auxiliar 1.ª</td><td>23,42 €</td><td>35,13 €</td></tr><tr><td>Auxiliar 2.ª</td><td>22,85 €</td><td>34,27 €</td></tr></tbody></table></div><h4>Art. 21 · Incrementos salariales</h4><ul><li><b>2026:</b> <b>+1,5 % fijo</b> sobre todos los conceptos (económicos, fijos y variables, y de tipo social y sindical), salvo los que tengan otra cantidad pactada. Además, el <b>plus convenio sube un lineal de 294 € brutos anuales</b>.</li><li><b>Revisión por IPC de 2026:</b> si el IPC del INE de 2026 supera el 2 %, se revisa por la diferencia hasta un máximo del <b>0,5 %</b>, en un solo pago en el primer trimestre de 2027.</li><li><b>2027:</b> <b>+2 % fijo</b> sobre todos los conceptos.</li><li><b>2028 y 2029:</b> la negociación de la revisión salarial empieza en <b>septiembre de 2027</b>, conjunta o por separado, procurando cerrarla antes del <b>1 de marzo de 2028</b>.</li></ul></div></details>
+<details class="conv-sec"><summary>🧳 Capítulo VI · Conceptos extrasalariales (arts. 22-23)</summary><div class="conv-body"><ul><li><b>Premio de vinculación (20 años ininterrumpidos):</b> <b>1.655,97 €</b> brutos en 2026, de una sola vez en la nómina del mes en que se cumplen.</li><li><b>Dietas (2026):</b> completa <b>92,65 €</b> (pernoctar fuera del municipio del centro) y media dieta <b>36,02 €</b> (si se puede volver a pernoctar a casa antes de las 23:00). En desplazamientos de más de una semana se pacta libremente, con un mínimo de la dieta completa por día.</li></ul></div></details>
+<details class="conv-sec"><summary>📄 Capítulo VII · Licencias, excedencias y suspensiones (arts. 24-25)</summary><div class="conv-body"><h4>Art. 24 · Licencias retribuidas</h4><ul><li>A) Matrimonio o pareja de hecho: <b>16 días naturales</b> (acumulables a vacaciones de mutuo acuerdo).</li><li>B) Nacimiento de hijo: <b>3 días laborables</b>, solo si no se reúne el periodo de carencia para cobrar prestación.</li><li>C) Fallecimiento de cónyuge, pareja de hecho, hijos y padres: <b>3 días laborables</b>; de padres/hijos políticos, nietos, abuelos y hermanos de uno y otro cónyuge, y resto hasta 2.º grado: <b>2 días laborables</b>. Con desplazamiento, hasta 2 días más.</li><li>D) Accidente o enfermedad graves, hospitalización o intervención con reposo domiciliario de cónyuge, pareja de hecho o parientes hasta el 2.º grado (y convivientes): <b>5 días</b>.</li><li>E) Defunción de tíos, tíos políticos y sobrinos: 2 días naturales; de cuñados: 2 días laborables.</li><li>F) Traslado del domicilio habitual: 2 días laborables. G) Deber inexcusable público y personal. H) Exámenes.</li><li>I) Lactancia hasta los 9 meses: 1 hora diaria (en 2 fracciones), media hora de reducción o acumulación en jornadas completas. J) Hijos prematuros u hospitalizados: 1 hora de ausencia y reducción de hasta 2 horas.</li><li>K) Reducción de jornada por guarda legal (menor de 12 años o persona con discapacidad) o cuidado de familiar: entre 1/8 y 1/2 de la jornada, con reducción proporcional del salario.</li><li>L) Visita médica: el tiempo necesario con parte de la Seguridad Social; máximo 10 horas retribuidas al año si es médico privado.</li><li>M) Matrimonio o comunión de familiares directos: 1 día. N) Fallecimiento del cónyuge con hijos menores: licencia con sueldo de hasta 1 mes. O) Situación extraordinaria: hasta 15 días al año no retribuidos.</li><li>P) Imposibilidad de acceder al centro por causas meteorológicas o de riesgo: hasta 4 días. Q) Fuerza mayor por motivos familiares urgentes: horas retribuidas equivalentes a <b>4 días al año</b>.</li><li>👉 En la pestaña <b>Permisos</b> tienes cada uno con detalle y con las mejoras del Real Decreto-ley 42/2026 (duelo de 10 días, eutanasia y cuidados paliativos).</li></ul><h4>Art. 25 · Excedencias y suspensiones</h4><ul><li><b>Excedencia voluntaria:</b> con al menos 1 año de antigüedad, entre <b>4 meses y 5 años</b>. Reingreso en la primera vacante de su grupo profesional. Para una nueva hacen falta 4 años de servicio efectivo.</li><li><b>Cuidado de hijos:</b> hasta 3 años. <b>Cuidado de familiar</b> (hasta 2.º grado) que no pueda valerse por sí mismo: hasta 2 años. Computa a efectos de antigüedad y el primer año reserva el puesto.</li><li><b>Excedencia forzosa:</b> cargo público o electivo, cargos sindicales de relevancia.</li><li><b>Suspensión con reserva de puesto:</b> art. 48.4 del Estatuto.</li><li><b>Acumulación de la reducción de jornada</b> (personal a turnos): se puede pedir agrupar la reducción en días completos. La empresa responde en 15 días.</li></ul></div></details>
+<details class="conv-sec"><summary>🤝 Capítulo VIII · Previsión social y aspectos sociales (arts. 26-36)</summary><div class="conv-body"><ul><li><b>Plan de pensiones de empleo (art. 26):</b> aportación definida según el Reglamento y Acta de 22/10/2004. Importes máximo y mínimo de referencia desde 1/1/2026: <b>49.585,42 €</b> y <b>41.324,20 €</b>.</li><li><b>Póliza de incapacidad y muerte (art. 27):</b> IPT, IPA y gran invalidez <b>88.000 €</b> (103.000 € en IPT/IPA mayores de 55); muerte <b>98.000 €</b> y muerte por accidente <b>113.000 €</b>. En 2027, 2028 y 2029 el capital sube <b>1.000 €</b> cada año en cada contingencia.</li><li><b>Complemento de IT (art. 28):</b> en baja por enfermedad o accidente, común o laboral, la empresa abona la diferencia entre la prestación y el total de las percepciones salariales fijas brutas (el plus jefe de equipo y el de jornada partida cuentan si son fijos en nómina durante 12 meses). Duración máxima: la legal (18 meses). Se pierde si se incumple el tratamiento o si el accidente se debe a negligencia o dolo del trabajador.</li><li><b>Subvención por hijos discapacitados (art. 29):</b> <b>69,29 €/mes</b> (2026) por persona con discapacidad de al menos el 33 % (hijos, cónyuge, padres o hermanos a cargo).</li><li><b>Fondo de vivienda (art. 30):</b> <b>1.053,35 €</b> por la plantilla a 31/12/2013 y por centro, para préstamos de adquisición de vivienda gestionados por los Comités.</li><li><b>Cajas de cerveza (art. 31):</b> <b>3 cajas mensuales</b> gratuitas de formatos no retornables para todo el personal en activo.</li><li><b>Visitas a fábrica (art. 32):</b> 4 días al año para familiares. <b>Ayuda a estudios de hijos (art. 33):</b> fondo de hasta <b>30.513,82 €</b> por centro.</li><li><b>Cese por matrimonio (art. 34):</b> para la plantilla fija a 1/1/1978: 1 mensualidad por año de antigüedad, máximo 10.</li><li><b>Plan de Compensación Flexible (art. 35):</b> seguro médico asumiendo el coste la persona trabajadora. <b>Transporte (art. 36):</b> se mantiene la regulación de cada convenio de centro vigente a 31/12/2003.</li></ul></div></details>
+<details class="conv-sec"><summary>🛡️ Capítulos IX y X · Seguridad y salud, y representación (arts. 37-40)</summary><div class="conv-body"><h4>Seguridad y salud (arts. 37-38)</h4><ul><li>Comités de Seguridad y Salud en cada centro y <b>Comité Intercentros de Seguridad y Salud</b> (2 delegados de prevención por centro y el mismo número de la empresa), que se reúne con periodicidad semestral.</li><li>Ropa de trabajo y EPI adecuados a cada puesto, acordados en el Comité de Seguridad y Salud.</li><li><b>Vigilancia de la salud:</b> reconocimientos médicos al ingreso y anuales, voluntarios salvo los protocolos específicos obligatorios. Dentro de la jornada, con coste de transporte público a cargo de la empresa. Presencia de DUE o médico 8 horas al día de lunes a viernes en cada centro (y fin de semana si hay correturnos de al menos 25 personas). Reconocimientos adecuados para el trabajo nocturno.</li></ul><h4>Representación del personal (art. 39)</h4><ul><li><b>Crédito horario:</b> 40 horas mensuales para miembros de Comités de Empresa y delegados sindicales, acumulables semestralmente por cada central. Miembros del Intercentros y representantes sindicales: además 40 horas anuales acumulables entre los de la misma organización.</li><li><b>Comité Intercentros:</b> 13 miembros. Gastos de desplazamiento: <b>97,02 €/mes</b> por miembro del Intercentros y representante sindical, y <b>38,81 €/mes</b> para el resto de miembros de Comités y delegados sindicales de centro.</li><li><b>Sección sindical:</b> delegado/a cuando la afiliación supere el 15 % de la plantilla del centro.</li><li><b>Asambleas:</b> máximo 8 horas anuales dentro del horario de trabajo; la empresa acusa recibo en 48 horas.</li><li><b>Cuota sindical:</b> descuento en nómina a petición del sindicato. <b>Canon de negociación:</b> 64 €/año de vigencia con autorización escrita de la persona trabajadora. Para el censo electoral se computan las jornadas de personal de ETT.</li></ul><h4>Art. 40 · Trabajo flexible o teletrabajo</h4><ul><li>Ambas partes redactarán para incluir en el convenio el procedimiento de trabajo flexible según la política que la compañía aplica actualmente.</li></ul></div></details>
+<details class="conv-sec"><summary>📌 Disposiciones adicionales</summary><div class="conv-body"><ul><li><b>1.ª Garantía de empleo:</b> la empresa mantiene al menos el número de plantilla fija a tiempo completo de la fecha de firma. Solo se amortiza por prejubilaciones, jubilaciones, incapacidades, bajas voluntarias o mutuo acuerdo y fallecimientos. No se usarán los artículos 51 y 52 del Estatuto para extinguir contratos salvo acuerdo con el Comité Intercentros.</li><li><b>2.ª</b> Conflictos colectivos: procedimientos del SIMA o del organismo autonómico competente. <b>3.ª</b> Quedan derogados los acuerdos, prácticas y pactos de centro sobre las materias del convenio.</li><li><b>4.ª Jubilación (plantilla a 31/12/2004):</b> se mantienen las condiciones de jubilación de los artículos 42 de Málaga, 44 de Lleida y 31 de Burgos.</li><li><b>5.ª Complementos:</b> la supresión de antigüedad y el complemento fijo compensatorio se rigen por los acuerdos de prórroga de 25/02/2008 y 12/12/2011, incluyéndose ambos en las pagas extraordinarias.</li><li><b>6.ª Contratación (altas desde el 1/1/2005):</b> periodo de adaptación de 4 años con el <b>75 %, 82 %, 87 % y 95 %</b> de todos los conceptos (100 % desde el quinto año). En eventuales, cada año equivale a 365 días de alta o 3 campañas. La empresa contratará al menos <b>15 fijos o fijos discontinuos</b> durante la vigencia (5 por fábrica).</li><li><b>7.ª Igualdad</b> (plan de igualdad en renovación), <b>8.ª Absentismo</b> (seguimiento con comité) y <b>9.ª LGTBI</b> (se aplica el RD 1026/2024).</li></ul></div></details>
+<details class="conv-sec"><summary>🗓️ Disposiciones transitorias y final</summary><div class="conv-body"><ul><li><b>1.ª Fomento de empleo:</b> jubilación parcial para nacidos en 1965, 1966, 1967 y 1968 que accedan antes del 31/12/2029, con contratos de relevo indefinidos: 87 % del Aux. 1.ª durante 3 años y después tramos del Aux. 1.ª. Al personal de Lleida que se adhiera no se le aplica el premio de jubilación de la Disposición Adicional Cuarta.</li><li><b>2.ª Premio de jubilación:</b> personal fijo que cumpla 63 o más años durante el convenio (nacidos entre 1963 y 1966) puede pedir la extinción por mutuo acuerdo y cobrar <b>27.120 € anuales brutos</b> hasta un máximo de 2 años (incompatible con cualquier otro premio de jubilación).</li><li><b>3.ª Grupos profesionales y categorías:</b> Comisión de Trabajo desde octubre de 2026 para revisar y reordenar la clasificación, con trabajos terminados antes del 31/12/2027.</li><li><b>4.ª Jubilación obligatoria:</b> la empresa puede extinguir contratos al cumplir 68 años si se tiene derecho al 100 % de la pensión y se contrata de forma indefinida y a tiempo completo a al menos una persona nueva (con una excepción por tasa de ocupación femenina inferior al 20 % en el CNAE).</li><li><b>Disposición final:</b> convenio firmado en Madrid el <b>7 de septiembre de 2026</b>.</li></ul></div></details>
+<details class="conv-sec"><summary>📊 Anexo I · Tabla salarial 2026</summary><div class="conv-body"><p class="conv-nota">Importes brutos oficiales del convenio. «M» = salario por mes; «D» = salario por día.</p><div class="conv-tabla-wrap"><table class="conv-tabla"><thead><tr><th rowspan="2">Categoría</th><th rowspan="2">Tipo</th><th colspan="3">Salario año</th><th colspan="2">Mes / día</th></tr><tr><th>Base</th><th>Plus conv.</th><th>Total</th><th>Base</th><th>Plus conv.</th></tr></thead><tbody><tr><td>TGS</td><td>M</td><td>39.638,77</td><td>28.892,44</td><td>68.531,21</td><td>2.477,42</td><td>1.805,78</td></tr><tr><td>TGM</td><td>M</td><td>34.299,29</td><td>25.233,99</td><td>59.533,28</td><td>2.143,71</td><td>1.577,12</td></tr><tr><td>J1</td><td>M</td><td>30.186,96</td><td>24.857,61</td><td>55.044,57</td><td>1.886,69</td><td>1.553,60</td></tr><tr><td>J2 / E GRAL</td><td>M</td><td>29.522,86</td><td>23.136,22</td><td>52.659,08</td><td>1.845,18</td><td>1.446,01</td></tr><tr><td>OF1 / E SEC</td><td>M</td><td>26.926,90</td><td>22.174,05</td><td>49.100,96</td><td>1.682,93</td><td>1.385,88</td></tr><tr><td>OF1 JE E</td><td>D</td><td>26.926,90</td><td>22.174,05</td><td>49.100,96</td><td>55,52</td><td>45,72</td></tr><tr><td>OF1 AD</td><td>M</td><td>26.921,31</td><td>23.704,53</td><td>50.625,84</td><td>1.682,58</td><td>1.481,53</td></tr><tr><td>OF2 AD</td><td>M</td><td>25.509,24</td><td>18.716,79</td><td>44.226,03</td><td>1.594,33</td><td>1.169,80</td></tr><tr><td>AUX ADMIN</td><td>M</td><td>23.714,04</td><td>17.510,63</td><td>41.224,68</td><td>1.482,13</td><td>1.094,41</td></tr><tr><td>AUX 2A ADMIN</td><td>M</td><td>23.109,68</td><td>17.105,08</td><td>40.214,76</td><td>1.444,36</td><td>1.069,07</td></tr><tr><td>OF1 OBR</td><td>D</td><td>26.926,90</td><td>18.400,39</td><td>45.327,30</td><td>55,52</td><td>37,94</td></tr><tr><td>OF2 OBR</td><td>D</td><td>25.498,45</td><td>17.802,23</td><td>43.300,69</td><td>52,57</td><td>36,71</td></tr><tr><td>OF3 OBR</td><td>D</td><td>24.347,91</td><td>17.741,07</td><td>42.088,98</td><td>50,20</td><td>36,58</td></tr><tr><td>AUX 1A OBR</td><td>D</td><td>23.571,84</td><td>17.652,84</td><td>41.224,69</td><td>48,60</td><td>36,40</td></tr><tr><td>AUX 2A OBR</td><td>D</td><td>22.971,43</td><td>17.243,35</td><td>40.214,78</td><td>47,36</td><td>35,55</td></tr></tbody></table></div><p class="conv-nota">Las tablas de 2027 salen de aplicar la subida del 2 % (más la revisión por IPC, si procede) a estas cifras.</p></div></details>
+<details class="conv-sec"><summary>🏛️ Anexo II · Reglamento del Comité Intercentros</summary><div class="conv-body"><ul><li>Órgano colegiado de la representación unitaria de los centros de Lleida, Málaga y Burgos. Actúa con independencia y reglamento de vigencia indefinida, salvo revocación por mayoría absoluta.</li><li><b>13 miembros titulares</b> (trabajadores en activo, miembros de Comités de Empresa o delegados de personal), con proporcionalidad según resultados electorales. Presidente, Secretario y Portavoz. Un representante sindical sin voto por organización con 2 o más miembros.</li><li><b>Reuniones con la Empresa:</b> ordinarias como máximo semestrales (orden del día con 15 días de antelación) y extraordinarias de mutuo acuerdo (8 días). No duran más de un día. Se levanta acta y se comunican los acuerdos en los tablones de cada centro.</li><li><b>Competencias de negociación:</b> salud laboral, formación profesional, previsión social, beneficios sociales armonizados y la negociación del convenio único de los tres centros. <b>Informativas:</b> evolución del sector, producción y ventas, balance y cuentas anuales, sanciones a representantes y absentismo.</li></ul></div></details>
+    </div>
+  </div>
+
+  <div class="card permiso-ugt-aviso">
+    <div class="permiso-ugt-icono">📘</div>
+    <div class="permiso-ugt-texto">
+      <div class="permiso-ugt-titulo">Resumen orientativo</div>
+      <p>Este resumen está hecho a partir del texto firmado del convenio, con importes de 2026 salvo que se indique otro año. Para cualquier duda, prevalece siempre el texto íntegro del convenio. Consulta con tu sección sindical de UGT.</p>
+    </div>
+  </div>
+
+</div>
+
 <script>
 const PERMISOS_DATA = {
   matrimonio: {
@@ -1793,13 +1886,13 @@ const PERMISOS_DATA = {
     titulo: "Permiso por duelo: fallecimiento de cónyuge, pareja de hecho, padres o hijos (familiares de 1.er grado de consanguinidad)",
     dias: "10 días laborables",
     nota: "✅ Nuevo permiso por duelo: 10 días laborables, que pueden disfrutarse dentro de las 4 semanas posteriores al fallecimiento (en días discontinuos si lo prevé la negociación colectiva). Mejora el convenio (Art. 24.C), que fija 3 días laborables (hasta 5 con desplazamiento). Se aplica a los fallecimientos producidos desde el 26 de noviembre de 2026, sin efectos retroactivos. ⚠️ Norma pendiente de convalidación por el Congreso.",
-    fuente: "Art. 37.3.b Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.C del Convenio"
+    fuente: "Art. 37.3.b bis Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.C del Convenio"
   },
   fallecimiento_2: {
     titulo: "Fallecimiento de otros familiares hasta el 2º grado de consanguinidad o afinidad (padres políticos, hijos políticos, nietos, abuelos, hermanos de uno y otro cónyuge…)",
     dias: "3 días laborables (5 con desplazamiento)",
     nota: "✅ Mejora del Estatuto: 3 días laborables, ampliables a 5 si existe desplazamiento (el convenio, Art. 24.C, fijaba 2 días + hasta 2 más con desplazamiento). Se aplica a los fallecimientos producidos desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
-    fuente: "Art. 37.3.b Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.C del Convenio"
+    fuente: "Art. 37.3.b bis Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.C del Convenio"
   },
   accidente_1: {
     titulo: "Accidente o enfermedad graves, hospitalización o intervención quirúrgica sin hospitalización que precise reposo domiciliario de cónyuge, pareja de hecho, hijos o conviviente",
@@ -1823,7 +1916,7 @@ const PERMISOS_DATA = {
     titulo: "Defunción de cuñados",
     dias: "3 días laborables (5 con desplazamiento)",
     nota: "✅ Los cuñados son parientes de 2º grado por afinidad: aplica el permiso del Estatuto de 3 días laborables, ampliables a 5 con desplazamiento (el convenio, Art. 24.E, fija 2 días laborables). Se aplica a los fallecimientos producidos desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
-    fuente: "Art. 37.3.b Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.E del Convenio"
+    fuente: "Art. 37.3.b bis Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026) — mejora sobre Art. 24.E del Convenio"
   },
   mudanza: {
     titulo: "Traslado del domicilio habitual",
@@ -1859,13 +1952,13 @@ const PERMISOS_DATA = {
     titulo: "Acompañamiento en la prestación de ayuda para morir (eutanasia)",
     dias: "1 día retribuido",
     nota: "✅ Nuevo permiso retribuido para la persona trabajadora designada expresamente por quien recibe la prestación de ayuda para morir, sin exigir parentesco. Aplicación desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
-    fuente: "Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026)"
+    fuente: "Art. 37.3.i Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026)"
   },
   cuidados_paliativos: {
     titulo: "Cuidados paliativos de cónyuge, pareja de hecho o familiares hasta el 2º grado",
     dias: "Adaptación o reducción de jornada",
     nota: "✅ Derecho a solicitar la adaptación o la reducción de jornada para cuidar a familiares que precisen cuidados paliativos (cónyuge, pareja de hecho o familiares por consanguinidad hasta el 2º grado, incluidos los consanguíneos de la pareja de hecho), con protección de las cotizaciones en los términos de la norma. ⚠️ En la reducción de jornada el salario se reduce proporcionalmente. Aplicación desde el 26 de noviembre de 2026. ⚠️ Norma pendiente de convalidación por el Congreso.",
-    fuente: "Art. 37 y 34.8 Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026)"
+    fuente: "Arts. 34.8 y 37.6 Estatuto de los Trabajadores (RD-ley 42/2026, BOE 25/11/2026)"
   },
   reduccion_guarda: {
     titulo: "Reducción de jornada por guarda legal de un menor de 12 años o persona con discapacidad reconocida, o por cuidado directo de un familiar",
@@ -1943,6 +2036,18 @@ function togglePreacuerdo() {
 const panel = document.getElementById("preacuerdo-panel");
 panel.style.display = panel.style.display === "none" ? "flex" : "none";
 }
+function filtrarConvenio(q) {
+  q = (q || '').toLowerCase().trim();
+  const secs = document.querySelectorAll('#conv-lista .conv-sec');
+  let visibles = 0;
+  secs.forEach(function(d) {
+    const ok = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+    d.style.display = ok ? '' : 'none';
+    if (q && ok) d.open = true;
+    if (ok) visibles++;
+  });
+  document.getElementById('conv-sin-resultados').style.display = (q && visibles === 0) ? 'block' : 'none';
+}
 function openTab(tab, el) {
 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
@@ -1991,6 +2096,7 @@ const TURNO_CONFIG = {
   "tarde2": { label: "T2", short: "T2" },
   "noche": { label: "N", short: "N" },
 "vacaciones": { label: "V", short: "V" },
+"descanso_festivo": { label: "DF", short: "DF" },
 "festivo_manana":{ label: "FM", short: "FM" },
 "festivo_tarde": { label: "FT", short: "FT" },
 "festivo_noche": { label: "FN", short: "FN" },
@@ -2118,6 +2224,7 @@ function _buildResumen(conteo, total, outputEl) {
     {nombre:'Festivo T',   turnos:['festivo_tarde'],   color:'#ef4444', icon:'🎊'},
     {nombre:'Festivo N',   turnos:['festivo_noche'],   color:'#fca5a5', icon:'🎆'},
     {nombre:'Vacaciones',  turnos:['vacaciones'],      color:'#60a5fa', icon:'✈️'},
+    {nombre:'Descanso Festivo (DF)', turnos:['descanso_festivo'], color:'#60a5fa', icon:'🛋️'},
     {nombre:'Baja IT',     turnos:['it'],              color:'#9ca3af', icon:'🏥'},
     {nombre:'Permisos Retribuidos (PR)', turnos:['pr'], color:'#9ca3af', icon:'📝'},
   ];
@@ -2216,14 +2323,25 @@ function setPincel(turno) {
   if (btn) btn.classList.add('activo');
 }
 
+function abrirSubVacaciones() {
+  document.querySelector('.turno-popup-grid').style.display = 'none';
+  document.getElementById('turno-popup-cancelar').style.display = 'none';
+  document.getElementById('turno-popup-sub').style.display = 'block';
+}
+function cerrarSubVacaciones() {
+  document.querySelector('.turno-popup-grid').style.display = '';
+  document.getElementById('turno-popup-cancelar').style.display = '';
+  document.getElementById('turno-popup-sub').style.display = 'none';
+}
 function abrirPopup(dia) {
+  cerrarSubVacaciones();
   popupDia = dia;
   var clave = calAnio + '-' + calMes;
   var turnoActual = (turnosGuardados[clave] && turnosGuardados[clave][dia]) || 'libre';
   var meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var titulo = document.getElementById('turno-popup-titulo');
-  if (titulo) titulo.textContent = 'Día ' + dia + ' de ' + meses[calMes-1] + ' — turno actual: ' + (turnoActual === 'libre' ? 'Libre' : turnoActual.toUpperCase());
+  if (titulo) titulo.textContent = 'Día ' + dia + ' de ' + meses[calMes-1] + ' — turno actual: ' + (turnoActual === 'libre' ? 'Libre' : (TURNO_CONFIG[turnoActual] ? TURNO_CONFIG[turnoActual].label : turnoActual.toUpperCase()));
   document.getElementById('turno-popup-overlay').style.display = 'flex';
 }
 
@@ -2291,7 +2409,7 @@ let diasTrabajados = 0, horas_nocturnas = 0, dias_turnicidad = 0,
 dias_transporte = 0, dias_festivo = 0;
 for (const d in datos) {
 const t = datos[d];
-if (t !== "libre" && t !== "vacaciones" && t !== "it" && t !== "pr") {
+if (t !== "libre" && t !== "vacaciones" && t !== "descanso_festivo" && t !== "it" && t !== "pr") {
 diasTrabajados++; dias_turnicidad++; dias_transporte++;
 }
 if (t === "tarde" || t === "festivo_tarde") horas_nocturnas += 1;
@@ -2347,7 +2465,7 @@ function construirHtmlNomina(r) {
   html2 += `<div class="card"><div class="card-title">Deducciones</div>`;
   deducciones.forEach(d => { html2 += `<div class="concepto-row"><div><div class="concepto-name">${d.nombre}</div>${d.base > 0 ? `<div class="concepto-detail">Base: ${d.base.toFixed(2)} · ${d.porcentaje.toFixed(2)}%</div>` : ''}</div><div class="concepto-importe negative">-${d.importe.toFixed(2)} €</div></div>`; });
   html2 += `<div class="totals-block"><div class="total-row" style="font-weight:600"><span class="total-label">Total deducciones</span><span class="total-value" style="color:var(--red)">-${totalDeducciones.toFixed(2)} €</span></div><div class="total-row main"><span class="total-label">Líquido</span><span class="total-value" style="color:var(--green)">${liquido.toFixed(2)} €</span></div></div></div>`;
-  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div><div class="info-row"><span class="info-label">Paga extra prorrateada${r.pagasProrrateadas ? ' (incluida en devengos)' : ''}</span><span class="info-value">${(r.pagasProrrateadas && r.importePagaProrrateada != null ? r.importePagaProrrateada : pagaExtraBase).toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
+  html2 += `<div class="card"><div class="card-title">P.P. Extra y otros conceptos</div>${r.pagasProrrateadas ? '' : `<div class="info-row"><span class="info-label">Paga extra prorrateada</span><span class="info-value">${pagaExtraBase.toFixed(2)} €</span></div>`}<div class="info-row"><span class="info-label">Retribución en especie: Cerveza</span><span class="info-value">${especieCerveza.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Plan de pensiones</span><span class="info-value">${planPensiones.toFixed(2)} €</span></div>${seguroPCF > 0 ? `<div class="info-row"><span class="info-label">Seguro PCF (exento)</span><span class="info-value">${seguroPCF.toFixed(2)} €</span></div>` : ''}</div>`;
   html2 += `<div class="card"><div class="card-title">Bases de cotización</div><div class="info-row"><span class="info-label">Base CC</span><span class="info-value">${baseCC.toFixed(2)} €</span></div><div class="info-row"><span class="info-label">Base IRPF</span><span class="info-value">${baseIRPF.toFixed(2)} €</span></div></div></div>`;
   return html2;
 }
@@ -2633,14 +2751,21 @@ if (splash) {
       <button class="turno-popup-btn tarde"          onclick="asignarDesdePopup('tarde')">🌆 T</button>
       <button class="turno-popup-btn tarde2"         onclick="asignarDesdePopup('tarde2')">🌇 T2</button>
       <button class="turno-popup-btn noche"          onclick="asignarDesdePopup('noche')">🌙 N</button>
-      <button class="turno-popup-btn vacaciones"     onclick="asignarDesdePopup('vacaciones')">✈️ V</button>
+      <button class="turno-popup-btn vac_menu"       onclick="abrirSubVacaciones()">✈️ Vac. / Desc.</button>
       <button class="turno-popup-btn festivo_manana" onclick="asignarDesdePopup('festivo_manana')">🎉 FM</button>
       <button class="turno-popup-btn festivo_tarde"  onclick="asignarDesdePopup('festivo_tarde')">🎊 FT</button>
       <button class="turno-popup-btn festivo_noche"  onclick="asignarDesdePopup('festivo_noche')">🎆 FN</button>
       <button class="turno-popup-btn it"             onclick="asignarDesdePopup('it')">🏥 IT</button>
       <button class="turno-popup-btn pr"             onclick="asignarDesdePopup('pr')">📝 PR</button>
     </div>
-    <button class="turno-popup-cancel" onclick="cerrarPopup()">Cancelar</button>
+    <div class="turno-popup-sub" id="turno-popup-sub">
+      <div class="turno-popup-sub-grid">
+        <button class="turno-popup-btn vacaciones"       onclick="asignarDesdePopup('vacaciones')">✈️ Vacaciones</button>
+        <button class="turno-popup-btn descanso_festivo" onclick="asignarDesdePopup('descanso_festivo')">🛋️ Descanso Festivo</button>
+      </div>
+      <button class="turno-popup-cancel" onclick="cerrarSubVacaciones()">← Volver</button>
+    </div>
+    <button class="turno-popup-cancel" id="turno-popup-cancelar" onclick="cerrarPopup()">Cancelar</button>
   </div>
 </div>
 
