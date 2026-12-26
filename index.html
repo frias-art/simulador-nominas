@@ -751,8 +751,10 @@ html, body {
 .conv-portada-icono svg { display:inline-block; }
 .conv-portada-titulo { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
 .conv-portada-sub { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
-.conv-claves { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.conv-claves { display:grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
 .conv-clave { background: var(--input-bg); border:1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
+.conv-clave-ancha { grid-column: 1 / -1; }
+.conv-clave b.conv-b-wrap { white-space: normal; line-height: 1.25; }
 .conv-clave b { display:block; white-space:nowrap; font-size: 14px; color: var(--blue-mid); margin-bottom: 3px; font-family:'IBM Plex Mono', monospace; }
 .conv-clave span { font-size: 11px; color: var(--text-dim); line-height: 1.35; display:block; }
 .conv-buscar { width:100%; box-sizing:border-box; margin: 12px 0 10px; padding: 11px 12px; border-radius: var(--radius-sm); border:1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 14px; }
@@ -1828,12 +1830,11 @@ try{ if(navigator.storage && navigator.storage.persist){ navigator.storage.persi
   <div class="card">
     <div class="card-title">Lo esencial de un vistazo</div>
     <div class="conv-claves">
-      <div class="conv-clave"><b>2026-2029</b><span>Vigencia: 1/1/2026 a 31/12/2029</span></div>
-      <div class="conv-clave"><b>+1,5 % y +294&nbsp;€</b><span>2026: subida fija y lineal anual al plus convenio</span></div>
-      <div class="conv-clave"><b>+2 %</b><span>2027: subida fija sobre todos los conceptos</span></div>
-      <div class="conv-clave"><b>4 pagas</b><span>Desde 2027 se pueden prorratear en 12 meses (irreversible)</span></div>
-      <div class="conv-clave"><b>25 + 2 días</b><span>Vacaciones laborables más 2 días personales al año</span></div>
-      <div class="conv-clave"><b>+0,25 €/h</b><span>Subida de la hora nocturna en 2026 y 2027</span></div>
+      <div class="conv-clave conv-clave-ancha"><b>2026-2029</b><span>Vigencia: 1/1/2026 a 31/12/2029</span></div>
+      <div class="conv-clave conv-clave-ancha"><b>+1,5 % +0,5 % y +294 €</b><span>2026: +1,5 % fijo, +0,5 % de revisión por IPC (si el IPC supera el 2 %) y +294 € lineales al año en el plus convenio</span></div>
+      <div class="conv-clave"><b class="conv-b-wrap">+2 % + hasta 2 días de descanso</b><span>2027: subida fija sobre todos los conceptos y 1 día de descanso por cada festivo que caiga en sábado (máx. 2 al año)</span></div>
+      <div class="conv-clave"><b class="conv-b-wrap">+0,25 €/h Nocturnidad</b><span>Subida de la hora nocturna en 2026 y 2027</span></div>
+      <div class="conv-clave"><b>Prorrateo de las 4 pagas extras</b><span>Desde 2027 se pueden prorratear en 12 meses (irreversible)</span></div>
     </div>
   </div>
 
